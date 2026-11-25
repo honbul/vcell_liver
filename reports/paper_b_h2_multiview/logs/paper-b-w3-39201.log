@@ -1,0 +1,44 @@
+family_roster 3 multi-lineage families, net reduction 11
+/mnt/S1/sdata/workbench/Virtual_Cell/gssong/paper_b_h2_posthoc/analysis/trackb_family.py:119: PerformanceWarning: indexing past lexsort depth may impact performance.
+  names = base.loc[(cohort, "all", "macro", "all", "spearman")].index
+Traceback (most recent call last):
+  File "/mnt/S1/sdata/workbench/Virtual_Cell/gssong/nextgen_5track/runtime/lib/python3.10/site-packages/pandas/core/indexes/base.py", line 3800, in get_loc
+    return self._engine.get_loc(casted_key)
+  File "pandas/_libs/index.pyx", line 138, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/index.pyx", line 165, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/hashtable_class_helper.pxi", line 5745, in pandas._libs.hashtable.PyObjectHashTable.get_item
+  File "pandas/_libs/hashtable_class_helper.pxi", line 5753, in pandas._libs.hashtable.PyObjectHashTable.get_item
+KeyError: 'CrossScreen'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/mnt/S1/sdata/workbench/Virtual_Cell/gssong/paper_b_h2_posthoc/analysis/trackb_family.py", line 323, in <module>
+    main()
+  File "/mnt/S1/sdata/workbench/Virtual_Cell/gssong/paper_b_h2_posthoc/analysis/trackb_family.py", line 258, in main
+    pairs, origins = baselines.pairs(track, cohort, arms)
+  File "/mnt/S1/sdata/workbench/Virtual_Cell/gssong/paper_b_h2_posthoc/analysis/trackb_family.py", line 119, in pairs
+    names = base.loc[(cohort, "all", "macro", "all", "spearman")].index
+  File "/mnt/S1/sdata/workbench/Virtual_Cell/gssong/nextgen_5track/runtime/lib/python3.10/site-packages/pandas/core/indexing.py", line 1068, in __getitem__
+    return self._getitem_tuple(key)
+  File "/mnt/S1/sdata/workbench/Virtual_Cell/gssong/nextgen_5track/runtime/lib/python3.10/site-packages/pandas/core/indexing.py", line 1248, in _getitem_tuple
+    return self._getitem_lowerdim(tup)
+  File "/mnt/S1/sdata/workbench/Virtual_Cell/gssong/nextgen_5track/runtime/lib/python3.10/site-packages/pandas/core/indexing.py", line 960, in _getitem_lowerdim
+    return cast(_LocIndexer, self)._handle_lowerdim_multi_index_axis0(tup)
+  File "/mnt/S1/sdata/workbench/Virtual_Cell/gssong/nextgen_5track/runtime/lib/python3.10/site-packages/pandas/core/indexing.py", line 1274, in _handle_lowerdim_multi_index_axis0
+    raise ek
+  File "/mnt/S1/sdata/workbench/Virtual_Cell/gssong/nextgen_5track/runtime/lib/python3.10/site-packages/pandas/core/indexing.py", line 1268, in _handle_lowerdim_multi_index_axis0
+    return self._get_label(tup, axis=axis)
+  File "/mnt/S1/sdata/workbench/Virtual_Cell/gssong/nextgen_5track/runtime/lib/python3.10/site-packages/pandas/core/indexing.py", line 1261, in _get_label
+    return self.obj.xs(label, axis=axis)
+  File "/mnt/S1/sdata/workbench/Virtual_Cell/gssong/nextgen_5track/runtime/lib/python3.10/site-packages/pandas/core/generic.py", line 4050, in xs
+    loc, new_index = index._get_loc_level(key, level=0)
+  File "/mnt/S1/sdata/workbench/Virtual_Cell/gssong/nextgen_5track/runtime/lib/python3.10/site-packages/pandas/core/indexes/multi.py", line 3098, in _get_loc_level
+    indexer = self.get_loc(key)
+  File "/mnt/S1/sdata/workbench/Virtual_Cell/gssong/nextgen_5track/runtime/lib/python3.10/site-packages/pandas/core/indexes/multi.py", line 2965, in get_loc
+    mask = self.codes[i][loc] == self._get_loc_single_level_index(
+  File "/mnt/S1/sdata/workbench/Virtual_Cell/gssong/nextgen_5track/runtime/lib/python3.10/site-packages/pandas/core/indexes/multi.py", line 2848, in _get_loc_single_level_index
+    return level_index.get_loc(key)
+  File "/mnt/S1/sdata/workbench/Virtual_Cell/gssong/nextgen_5track/runtime/lib/python3.10/site-packages/pandas/core/indexes/base.py", line 3802, in get_loc
+    raise KeyError(key) from err
+KeyError: 'CrossScreen'
