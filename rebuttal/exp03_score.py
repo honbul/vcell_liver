@@ -45,7 +45,7 @@ def main():
         original = align(fresh, load_e5(f, score))
         np.testing.assert_array_equal(fresh.lincs_observed, original.lincs_observed)
         assert panel_hash(fresh) == evidence["query_roster_sha256"]
-        assert evidence["C1_max_abs_diff"] < 1e-6
+        assert evidence["C1_max_abs_diff"] < 1e-6 and evidence["C1_forward_max_abs_diff"] == 0.
         entry = evidence | {"receipt_sha256": pin(area / "receipt.json"), "policies": config["policies"],
                             "chemistry": config["chemistry"]}
         combined_receipts[str(f)] = entry

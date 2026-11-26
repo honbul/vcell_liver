@@ -20,6 +20,10 @@ if [[ "${1}" == exp04* ]]; then
     h3_src="$code/src"
 fi
 export PYTHONPATH="$code/rebuttal:$e1/code/score-release/src:$e5/code/d9900bc/src:$e4/code/3419cae/src:$audit/pins:$audit:$h3_src:$h3/deps:$e1/deps:$base/nextgen_v2/h2_v2/deps:$vc/v0plus-runs/lincs-pathway-e382c8a-hdf/dependencies/wheel:$vc/v0plus-model-deps:$vc/function/prepare-deps:$base/vcell_liver/vcell_r12_runtime_cu126"
+if [[ "${REBUTTAL_ARCHIVED_NUMERIC_STACK:-0}" == 1 ]]; then
+    # Keep the commissioned interpreter and load the original CPU kernel libraries.
+    export PYTHONPATH="$PYTHONPATH:$base/vcell_liver_r11_chemical_probe/assets/study-env/lib/python3.10/site-packages"
+fi
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
 export OPENBLAS_NUM_THREADS="$SLURM_CPUS_PER_TASK" OMP_NUM_THREADS="$SLURM_CPUS_PER_TASK" MKL_NUM_THREADS="$SLURM_CPUS_PER_TASK"
 export TMPDIR="$root/tmp/${SLURM_JOB_ID}" XDG_CACHE_HOME="$root/cache" MPLCONFIGDIR="$root/cache/matplotlib"

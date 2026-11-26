@@ -104,6 +104,13 @@ def chem_parts(engine):
     return rc, a, error
 
 
+def numeric_stack():
+    import scipy
+    import sklearn
+    import torch
+    return {m.__name__: m.__version__ for m in (np, pd, scipy, sklearn, torch)}
+
+
 def collect(fold):
     source_only()
     split, old = split_lock()
@@ -149,7 +156,7 @@ def collect(fold):
     receipt(dest / "receipt.json", {"fold": fold, "held_screen": HELD_SCREENS[fold], "selection_inputs": evidence,
         "chemistry": chemistry, "chemistry_primary": LOSO, "chemistry_grid_size": len(CHEM_GRID),
         "kernel_base_allowlist": ["v1_base"], "hierarchy_objective": "restricted_P3-Best",
-        "policies": anchor_roles, "files": hashes,
+        "numeric_stack": numeric_stack(), "policies": anchor_roles, "files": hashes,
         "outer_query_outcomes_loaded": 0, "external_cohort_access": 0, "input_sha256": INPUTS})
 
 
@@ -207,6 +214,10 @@ def frozen(fold):
     assert choices["fold"] == fold and choices["chemistry_grid_size"] == 9
     assert choices["kernel_base_allowlist"] == ["v1_base"]
     assert choices["hierarchy_objective"] == "restricted_P3-Best"
+    gate_path = EXP03 / "c1_forward_probe" / "40275" / f"{fold}.json"
+    gate = read(gate_path)
+    assert gate["status"] == "PASS" and gate["C1_max_abs_diff"] == 0.
+    assert gate["software"] == numeric_stack() == choices["numeric_stack"]
     assert choices["outer_query_outcomes_loaded"] == choices["external_cohort_access"] == 0
     for name, sha in choices["files"].items():
         pin(lock.with_name(name), sha)
@@ -219,7 +230,10 @@ def frozen(fold):
     residual, baseline_anchor, component_error = chem_parts(engine)
     archived = old_forecast.C1.to_numpy(dtype=float)
     c1_error = float(np.abs(archived - baseline_anchor - residual).max())
-    assert c1_error < 1e-6
+    assert c1_error < 1e-6, c1_error
+    forward_error = float(np.abs(engine.extract_rows(engine._c1) - archived).max())
+    assert forward_error == 0., forward_error
+    assert proof["query_roster_sha256"] == gate["fit"]["query_roster_sha256"]
     # Subtract from the archived score to preserve the original FP32 C1 rounding.
     rc = archived - baseline_anchor
     forecast = {"__cchem_personal": rc}
@@ -248,7 +262,8 @@ def frozen(fold):
     receipt(folder / "receipt.json", {"fold": fold, **proof, "selection_sha256": pin(lock),
         "external_cohort_access": 0, "outer_query_outcomes_loaded": 0, "predictions_sha256": pin(path),
         "C1_max_abs_diff": c1_error, "C1_decomposition_error": component_error,
-        "diagnostics": diagnostics, "input_sha256": INPUTS})
+        "C1_forward_max_abs_diff": forward_error, "C1_parity_receipt_sha256": pin(gate_path),
+        "numeric_stack": numeric_stack(), "diagnostics": diagnostics, "input_sha256": INPUTS})
 
 
 if __name__ == "__main__":
