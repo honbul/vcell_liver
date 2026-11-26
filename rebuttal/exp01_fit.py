@@ -16,6 +16,7 @@ from followup_h2_e4.selection import InnerMetrics
 from followup_h2_e5.anchors import fit_personal, predict_anchor, select_anchors
 from followup_h2_e5.kernel import TASK, TAUS, ScreenKernel
 from vc_build.external import native_sensitivity
+from e5_adapters import anchor_panel
 
 E3 = BASE / "followup_20261124/h2_e1e3"
 E5_ROOT = BASE / "followup_20261124/h2_e5_upgrade"
