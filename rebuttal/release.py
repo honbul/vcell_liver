@@ -148,7 +148,7 @@ def s4_patch(path, rank_ledger, selection, core, native):
 
 
 def summary(path, data):
-    d1, d2, d3, d4core, d4native, selection, proof, unit, groups, overlap, widths = data
+    d1, d2, d3, d4core, d4native, selection, proof, unit, groups, overlap, widths, nonheld = data
     main = d1.loc[d1.screen.eq("macro") & d1.cohort.eq("DRP") & d1.support.eq(OBSERVED)
                   & d1.metric.eq("spearman") & d1.resampling_axis.eq("scaffold_x_family980")]
     parts = [
@@ -235,6 +235,18 @@ def summary(path, data):
             c = one(view, model="Champion repaired", baseline="Champion archived", metric=metric)
             parts.append(f"| {name} {metric} | {ci(a)} | {ci(b)} | {ci(c)} |")
             repaired.append(b)
+    parts.append("")
+    if nonheld:
+        for split, effects in nonheld.items():
+            sub = effects.loc[effects.screen.eq("macro") & effects.fold.eq("all") & effects.support.eq("all")
+                              & effects.model.eq("Champion repaired") & effects.baseline.eq("Champion archived")
+                              & ~effects.cluster_axis.eq("strengthened_family_980")]
+            r = ci(one(sub, metric="spearman"))
+            n = ci(one(sub, metric="ndcg_at_5"))
+            parts.append(f"- {split} was rescored after an arm switched winners. Repaired minus archived "
+                         f"Champion Δρ was {r} and ΔNDCG@5 was {n}.")
+    else:
+        parts.append("Tier 2 preserved every Drug-Cold and Cell-Cold operating point.")
     parts += ["", "## Paper B v5 claim updates", ""]
     e3_go = [x for x in proof["gate_results"] if x["decision"] == "GO-DOUBLE-COLD"]
     if e3_go:
@@ -323,8 +335,10 @@ def make(delivery):
     adjusted = frame(EXP04, "PARTS_FIX_SELECTION_DIFF.tsv")
     s4_patch(delivery / "EXP04_H3V2_PARTS_FIX_TABLE_S4_PATCH.tsv", frame(EXP04, "PARTS_FIX_INNER_LEDGER.tsv"),
              adjusted, core, native)
+    nonheld = {k: frame(EXP04, f"{k}_REPAIRED_NATIVE_PAIRED_95CI.tsv")
+               for k in stages["nonheld"]["affected_nonheld_split_rows"]}
     summary(delivery / "REBUTTAL_EXPERIMENTS_SUMMARY.md",
-            (d1, d2, d3, core, native, adjusted, p1, unit, groups, overlap, widths))
+            (d1, d2, d3, core, native, adjusted, p1, unit, groups, overlap, widths, nonheld))
     jobs = build_rows()
     assert all(x["state"] and x["state"].split()[0] in TERMINAL for x in jobs)
     table(delivery / "SLURM_REBUTTAL_JOBS.tsv", jobs)

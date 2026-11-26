@@ -123,7 +123,8 @@ def build_rows():
             # Initial completed CPU jobs produced receipts before the watcher began.
             if state is None and parent == "40096":
                 state, node, part = "COMPLETED", "c3", "cpu-c3"
-                evidence = "exact core68 replay receipt"
+                evidence = "exact core68 replay receipt and COMPLETING snapshot"
+                elapsed = elapsed or "00:03:21 observed"
             elif state is None and parent == "40101":
                 state, node, part = "COMPLETED", "c3", "cpu-c3"
                 evidence = "first native scoring receipt and output verification"
