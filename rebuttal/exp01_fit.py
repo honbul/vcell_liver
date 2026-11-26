@@ -74,7 +74,9 @@ def role_engine(role, profiles, cells, reg, *, inner, reference="REF-EXCLUDED"):
     # Role selection is performed only on E3 inner blocks.
     engine = ScreenKernel(data, fit, query, reg, f"E3/{role['name']}/roles")
     assert not set(engine.fit_cells) & set(engine.query_cells) and engine.stop == fit[KEY].nunique()
+    from exp03_fit import numeric_stack
     metadata = {"overlap": overlap, "overlap_used_excluded_references": len(excluded), "role": role["name"],
+                "numeric_stack": numeric_stack(),
                 "fit_roster_sha256": panel_hash(fit), "query_roster_sha256": panel_hash(query),
                 "fit_rows": len(fit), "query_rows": len(query), "fit_cells": len(engine.fit_cells),
                 "fit_drugs": len(engine.fit_drugs), "cell_weights": [0.7, 0.2, 0.1]}
