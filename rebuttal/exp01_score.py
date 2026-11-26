@@ -40,7 +40,7 @@ def verified_panels(split, cells):
             np.testing.assert_array_equal(measured, old[ref + "/observed"])
             c1 = new[ref + "/C1-fallback"]
             error = float(np.abs(c1 - old[column("E3-Nested", ref, "C1")]).max())
-            assert error < 1e-6, error
+            assert error == 0., error
             for policy in POLICIES:
                 for model in METHODS:
                     np.testing.assert_array_equal(new.loc[~measured, output_column(policy, ref, model)], c1.loc[~measured])
@@ -48,7 +48,7 @@ def verified_panels(split, cells):
         new_values = [output_column(p, r, a) for p in POLICIES for r in REFERENCES for a in METHODS]
         assert np.isfinite(new[new_values]).all().all()
         evidence[str(f)] = lock | {"receipt_sha256": pin(folder / "receipt.json"),
-                                   "C1_cpu_vs_archived_max_abs_diff": fallback}
+                                   "C1_fallback_vs_archived_max_abs_diff": fallback}
         loaded.append(old.assign(**{k: new[k].to_numpy() for k in new_values}))
     return loaded, evidence
 

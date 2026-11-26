@@ -9,7 +9,7 @@ import pandas as pd
 from shared import BASE, EXP01, MODEL_NAMES, receipt, table
 from h3_closing_inputs import INPUTS, KEY, META, pin, read, read_frame
 from followup_h2.common import keys_hash, panel_hash
-from followup_h2.e3 import REFERENCES, read_contract, reference_excluded, role_rows
+from followup_h2.e3 import REFERENCES, column, read_contract, reference_excluded, role_rows
 from followup_h2_e4.data import OUTCOMES, cpu_threads, internal_only, registry, source_context
 from followup_h2_e4.model import GRID, GRID_PARTS, PENALTIES, WEIGHTS, Candidate, settings
 from followup_h2_e4.selection import InnerMetrics
@@ -179,14 +179,14 @@ def select_fold(fold):
     evs, checks = [], []
     for role in split["inner"][fold * 3:fold * 3 + 3]:
         engine, q, evidence = role_engine(role, profiles, cells, reg, inner=True)
-        ev, meta, solver = anchor_panel(engine, q, policy)
+        ev, meta, solver = anchor_panel(engine, q, policy, complete_c1_fallback=True)
         evs.append((role["name"], ev, meta))
         checks.append(evidence | {"solver": solver})
     choice, scores = select_anchors(evs, extras=True)
     output = EXP01 / "fold_selection" / str(fold)
     digest = table(output / "anchor_grid.tsv", scores)
     receipt(output / "receipt.json", {"fold": fold, "policy": policy | choice, "evidence": checks,
-        "outer_query_outcomes_loaded": 0, "external_cohort_access": 0,
+        "outer_query_outcomes_loaded": 0, "external_cohort_access": 0, "complete_C1_fallback_on_unobserved": True,
         "anchor_grid_sha256": digest, "e3_kernel_lock_sha256": pin(kernels), "input_sha256": INPUTS})
 
 
@@ -199,6 +199,7 @@ def lock_final():
         row = read(p)
         assert row["fold"] == fold and row["e3_kernel_lock_sha256"] == pin(kernels)
         assert not row["outer_query_outcomes_loaded"] and not row["external_cohort_access"]
+        assert row["complete_C1_fallback_on_unobserved"]
         pin(p.with_name("anchor_grid.tsv"), row["anchor_grid_sha256"])
         chosen[str(fold)], files[str(p)] = row["policy"], pin(p)
     receipt(SELECTION, {"choices": chosen, "fixed": prior["fixed"], "fold_receipts": files,
@@ -214,13 +215,24 @@ def freeze(fold):
     lock = read(SELECTION)
     assert not lock["outer_query_outcomes_loaded"] and not lock["external_cohort_access"]
     role = split["outer"][fold]
-    forecasts, fits = {}, {}
+    archived_dir = E3 / "e3-forecast" / str(fold)
+    archive_seal = read(archived_dir / "receipt.json")
+    assert archive_seal["outer_query_outcomes_loaded"] == 0
+    assert archive_seal["query_roster_sha256"] == role["query_roster_sha256"]
+    archive = read_frame(archived_dir / "forecast.parquet", archive_seal["forecast_sha256"])
+    assert panel_hash(archive) == role["query_roster_sha256"]
+    forecasts, fits, fallback_audit = {}, {}, {}
     for ref in REFERENCES:
         engine, q, proof = role_engine(role, profiles, cells, reg, inner=False, reference=ref)
         measured = engine.support("lincs", "landmark_mean")
         forecasts[ref + "/observed"] = measured
         # Fallback retains both the chemistry/target residual and its original C1 anchor.
-        c1 = engine.extract_rows(engine._c1)
+        assert archive[META].equals(q[META])
+        np.testing.assert_array_equal(measured, archive[ref + "/observed"])
+        computed = engine.extract_rows(engine._c1)
+        c1 = archive[column("E3-Nested", ref, "C1")].to_numpy()
+        fallback_audit[ref] = {"cpu_forward_vs_frozen_C1_max_abs_diff": float(np.abs(computed-c1).max()),
+                               "frozen_C1_reused_for_unobserved_rows": int((~measured).sum())}
         forecasts[ref + "/C1-fallback"] = c1
         for key, policy in ((NESTED, lock["choices"][str(fold)]), (FIXED, lock["fixed"])):
             fits[key, ref] = {}
@@ -244,7 +256,8 @@ def freeze(fold):
     panel.to_parquet(path, index=False)
     receipt(dest / "receipt.json", {"fold": fold, "role": proof, "outer_query_outcomes_loaded": 0,
         "external_cohort_access": 0, "selection_sha256": pin(SELECTION),
-        "predictions_sha256": pin(path), "fits": {"/".join(k): v for k, v in fits.items()}, "input_sha256": INPUTS})
+        "predictions_sha256": pin(path), "fits": {"/".join(k): v for k, v in fits.items()},
+        "unobserved_frozen_C1_fallback": fallback_audit, "input_sha256": INPUTS})
 
 
 if __name__ == "__main__":

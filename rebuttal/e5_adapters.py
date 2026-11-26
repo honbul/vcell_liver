@@ -1,4 +1,5 @@
 """Fit-only anchor panels and matched between-model inference for the H2 experiments."""
+import numpy as np
 import pandas as pd
 
 from followup_h2_e4.model import ANCHORS, anchor_key
@@ -8,7 +9,7 @@ from nextgen_h2.run import META
 from vc_build.external import native_sensitivity
 
 
-def anchor_panel(engine, query, policy, *, mode="shared"):
+def anchor_panel(engine, query, policy, *, mode="shared", complete_c1_fallback=False):
     residual, gram, support, diagnostics = fit_personal(engine, policy, mode=mode)
     assert 0 <= diagnostics["relative_residual"] <= 5e-5
     panel = query[META].assign(truth=native_sensitivity(query).to_numpy(), residual=residual,
@@ -18,8 +19,15 @@ def anchor_panel(engine, query, policy, *, mode="shared"):
     for tag in EXTRA:
         for spec in ANCHORS:
             values[f"{tag}:{anchor_key(*spec)}"] = custom_anchor(engine, spec, means[tag], gram, support)
-    scoring = InnerMetrics(panel.assign(**{k: v[engine.selector[1]] for k, v in values.items()}),
-                           engine.registry.scaffold_block)
+    row_offsets = {key: v[engine.selector[1]] for key, v in values.items()}
+    if complete_c1_fallback:
+        absent = ~support[engine.selector[1]]
+        baseline_anchor = engine.baseline_anchor[engine.selector[1]]
+        c1 = engine.extract_rows(engine._c1)
+        panel.loc[absent, "residual"] = c1[absent] - baseline_anchor[absent]
+        panel.loc[absent, "warm"] = True
+        row_offsets = {key: np.where(absent, baseline_anchor, v) for key, v in row_offsets.items()}
+    scoring = InnerMetrics(panel.assign(**row_offsets), engine.registry.scaffold_block)
     return scoring, {"grand": float(engine.target_mean.mean()), "median": median}, diagnostics
 
 
