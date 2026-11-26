@@ -33,7 +33,7 @@ def test_every_neural_family_learns_with_masked_modalities():
         model=cls(at,settings)
         model.eval()
         base=torch.rand(len(i)) if settings["hybrid"] else None
-        p,alpha,delta=model(at,i,j,base)
+        p,alpha,_,delta=model(at,i,j,base)
         changed={k:v.clone() for k,v in at.items()}
         changed["lincs"][~at["lincs_mask"]]=999999.
         changed["perturb_paths"][~at["lincs_mask"]]=-999999.

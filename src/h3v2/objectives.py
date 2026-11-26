@@ -38,16 +38,17 @@ def component_targets(a,b,centered,nc,nd):
     mean=np.average(c,weights=count_c)
     c-=mean
     d+=mean
-    return c.astype(np.float32), (centered-c[a]-d[b]).astype(np.float32)
+    return c.astype(np.float32), d.astype(np.float32), (centered-c[a]-d[b]).astype(np.float32)
 
 
-def objectives(pred,truth,group_drug,group_cell,alpha,delta,parts=None):
+def objectives(pred,truth,group_drug,group_cell,alpha,delta,parts=None,*,beta=None):
     p=pred.float()
     y=truth.float()
     regression=F.smooth_l1_loss(p,y,beta=.45)
     if parts is not None:
         regression=regression+.35*F.smooth_l1_loss(alpha.float(),parts[0],beta=.45)
-        regression=regression+.35*F.smooth_l1_loss(delta.float(),parts[1],beta=.45)
+        regression=regression+.35*F.smooth_l1_loss(beta.float(),parts[1],beta=.45)
+        regression=regression+.35*F.smooth_l1_loss(delta.float(),parts[2],beta=.45)
     _,g=torch.unique(group_drug,return_inverse=True)
     _,c=torch.unique(group_cell,return_inverse=True)
     ones=torch.ones_like(y)

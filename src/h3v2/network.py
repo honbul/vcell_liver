@@ -87,6 +87,7 @@ class Film(nn.Module):
         self.layers=nn.ModuleList([FilmBlock(w,drop) for _ in range(cfg["depth"])])
         self.head=nn.Sequential(nn.LayerNorm(w),nn.Linear(w,1))
         self.alpha=nn.Linear(w,1) if cfg.get("parts",False) else None
+        self.beta=nn.Linear(w,1) if cfg.get("parts",False) else None
 
     def forward(self,a,i,j,baseline=None):
         c,ci=torch.unique(i,sorted=True,return_inverse=True)
@@ -98,7 +99,10 @@ class Film(nn.Module):
             z=layer(z,drug)
         p=self.head(z).squeeze(-1)
         alpha=torch.zeros_like(p) if self.alpha is None else self.alpha(cell).squeeze(-1)
-        return p+alpha,alpha,p
+        if self.beta is None:
+            return p+alpha,alpha,torch.zeros_like(p),p
+        beta=self.beta(drug).squeeze(-1)
+        return p+alpha+beta,alpha,beta,p
 
 
 class CrossAttention(nn.Module):
@@ -122,6 +126,7 @@ class CrossAttention(nn.Module):
                               for _ in self.cross])
         self.out=nn.Sequential(nn.LayerNorm(w),nn.Linear(w,1))
         self.alpha=nn.Linear(w,1) if cfg.get("parts",False) else None
+        self.beta=nn.Linear(w,1) if cfg.get("parts",False) else None
 
     def forward(self,a,i,j,baseline=None):
         c,ci=torch.unique(i,sorted=True,return_inverse=True)
@@ -145,7 +150,13 @@ class CrossAttention(nn.Module):
             z=(z+ff(z)).masked_fill(key_padding[...,None],0.)
         p=self.out(z[:,0]).squeeze(-1)
         alpha=torch.zeros_like(p) if self.alpha is None else self.alpha(cell[ci]).squeeze(-1)
-        return p+alpha,alpha,p
+        if self.beta is None:
+            return p+alpha,alpha,torch.zeros_like(p),p
+        drug_tokens=torch.stack(drug,dim=1)
+        observed=torch.cat([torch.ones((len(d),3),device=q.device,dtype=torch.bool),mask[:,None]],dim=1)
+        pooled=drug_tokens.masked_fill(~observed[...,None],0.).sum(dim=1)/observed.sum(dim=1,keepdim=True)
+        beta=self.beta(pooled).squeeze(-1)[di]
+        return p+alpha+beta,alpha,beta,p
 
 
 def on_device(array,device):

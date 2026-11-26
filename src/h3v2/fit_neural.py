@@ -69,8 +69,8 @@ def train(atlas, schema, fit, query, registry, config, seed, *, train_base=None,
     rows_a,rows_b=atlas["fit_cells"],atlas["fit_drugs"]
     parts=None
     if cfg.get("parts"):
-        alpha,interaction=component_targets(rows_a,rows_b,atlas["labels"]/scale-bt.cpu().numpy()/scale,ncell,ndrug)
-        parts=torch.as_tensor(alpha,device=device),torch.as_tensor(interaction,device=device)
+        targets=component_targets(rows_a,rows_b,atlas["labels"]/scale-bt.cpu().numpy()/scale,ncell,ndrug)
+        parts=tuple(torch.as_tensor(target,device=device) for target in targets)
     bcell,bdrug=cfg["batch"]
     eval_batch=cfg.get("eval_batch",8192)
     trial=0
@@ -85,11 +85,11 @@ def train(atlas, schema, fit, query, registry, config, seed, *, train_base=None,
             i=torch.as_tensor(index,device=device)
             optimizer.zero_grad(set_to_none=True)
             with torch.autocast(device_type=device.type,dtype=dtype,enabled=device.type=="cuda"):
-                score,alpha,delta=model(A,fa[i],fb[i],None if feature_bt is None else feature_bt[i])
+                score,alpha,beta,delta=model(A,fa[i],fb[i],None if feature_bt is None else feature_bt[i])
             pred=score.float()+bt[i]/scale
             if any(cfg["loss"][1:]) or parts is not None:
-                subs=None if parts is None else (parts[0][fa[i]],parts[1][i])
-                ls=objectives(pred,y[i],fb[i]+group[i]*ndrug,fa[i]+group[i]*ncell,alpha,delta,subs)
+                subs=None if parts is None else (parts[0][fa[i]],parts[1][fb[i]],parts[2][i])
+                ls=objectives(pred,y[i],fb[i]+group[i]*ndrug,fa[i]+group[i]*ncell,alpha,delta,subs,beta=beta)
                 if cfg.get("balance") and magnitudes is None:
                     weight=balanced_weights(ls,pred,cfg["loss"])
                     magnitudes=weight
