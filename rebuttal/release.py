@@ -140,13 +140,16 @@ def s4_patch(path, rank_ledger, selection, core, native):
                     f"{int(selection.repaired_parts.sum())} / 75", "Version": "repaired",
                     "Arm winner changes": int(selection.winner_flipped.sum()), "Record": "candidate_pool"})
     for part in (core, native):
-        subset = part.loc[part.screen.eq("macro") & part.fold.eq("all") & part.model.str.startswith("Champion ")
-                          & part.baseline.eq("H2 held") & part.metric.isin(("spearman", "interaction_spearman", "ndcg_at_5"))
+        subset = part.loc[part.screen.eq("macro") & part.fold.eq("all")
+                          & part.metric.isin(("spearman", "interaction_spearman", "ndcg_at_5"))
                           & ~part.cluster_axis.eq("strengthened_family_980")]
         for x in subset.itertuples():
-            result.append({"Split / Family Group": "Held/core68 macro", "Record": "held_effect", "Model": "Selected Nonlinear",
-                           "Archived ID": "Champion", "Reference": "Split Kernel", "Reference ID": "H2 held",
-                           "Version": x.model.split()[-1], "Evaluator": x.evaluator, "Metric": x.metric,
+            model = x.model.split()[0]
+            name = {"Champion": "Selected Nonlinear", "film": "FiLM", "gnn": "GNN"}[model]
+            version = x.model.split()[-1] if x.baseline == "H2 held" else "repaired minus archived"
+            result.append({"Split / Family Group": "Held/core68 macro", "Record": "held_effect", "Model": name,
+                           "Archived ID": model, "Reference": x.baseline_paper, "Reference ID": x.baseline,
+                           "Version": version, "Evaluator": x.evaluator, "Metric": x.metric,
                            "Δ [95% CI]": ci(x), "Seed SD": x.delta_seed_sd})
     return table(path, result)
 
@@ -240,6 +243,14 @@ def summary(path, data):
             c = one(view, model="Champion repaired", baseline="Champion archived", metric=metric)
             parts.append(f"| {name} {metric} | {ci(a)} | {ci(b)} | {ci(c)} |")
             repaired.append(b)
+    parts += ["", "| Held/core68 macro | Core68 repaired − archived Δρ [95% CI] | Native repaired − archived Δρ [95% CI] | "
+              "Core68 repaired − archived ΔNDCG [95% CI] | Native repaired − archived ΔNDCG [95% CI] |",
+              "|---|---:|---:|---:|---:|"]
+    for family, model in (("film", "FiLM"), ("gnn", "GNN")):
+        metrics = [ci(one(scores.loc[~scores.cluster_axis.eq("strengthened_family_980")],
+                          screen="macro", fold="all", model=f"{family} repaired", baseline=f"{family} archived", metric=metric))
+                   for metric in ("spearman", "ndcg_at_5") for scores in (d4core, d4native)]
+        parts.append(f"| {model} | " + " | ".join(metrics) + " |")
     parts.append("")
     if nonheld:
         for split, effects in nonheld.items():
