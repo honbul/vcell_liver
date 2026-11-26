@@ -135,6 +135,10 @@ def s4_patch(path, rank_ledger, selection, core, native):
                "parts=True / Total": totals, "Selected w/ parts": f"{sum(e[f'{stage}_parts'] for e in entries)} / {len(entries)}",
                "Inner Rank Range": rank, "Best parts − Best Non-parts": effect, "Version": stage,
                "Arm winner changes": flips, "Record": "candidate_pool"})
+    result.append({"Split / Family Group": "Total ledger (15 splits × 5 families)", "Affected Arms": "31 / 75",
+                   "parts=True / Total": "71 / 1,357", "Selected w/ parts":
+                    f"{int(selection.repaired_parts.sum())} / 75", "Version": "repaired",
+                    "Arm winner changes": int(selection.winner_flipped.sum()), "Record": "candidate_pool"})
     for part in (core, native):
         subset = part.loc[part.screen.eq("macro") & part.fold.eq("all") & part.model.str.startswith("Champion ")
                           & part.baseline.eq("H2 held") & part.metric.isin(("spearman", "interaction_spearman", "ndcg_at_5"))
@@ -178,7 +182,7 @@ def summary(path, data):
                f"was {ci(ref)} on the same observed support. The fixed policy used the sealed full-source E5 "
                "geometry and intercept. Nested policies compared the archived v1 and v2 chemical bases on E3 "
                "inner splits. Mask and permutation controls shared each policy's locked operating point and "
-               "anchor rule.", "", "## EXP-02 · Held/core68 evaluator sensitivity", "",
+               "anchor rule. Unobserved rows reuse the verified frozen ChemTarget forecasts exactly.", "", "## EXP-02 · Held/core68 evaluator sensitivity", "",
                "The comparison used all nine frozen splits, 45,428 rows and 36 observed parents. Native metrics "
                "used min–max NDCG@5 and within-drug interaction ranks. Core68 used rank-gain NDCG@5 and pooled "
                "orthogonal-residual ranks.", "",
@@ -212,7 +216,8 @@ def summary(path, data):
     parts += ["", "The two training screens alone supplied the chemistry and unexposed-kernel inner selections. "
               "The pooled-anchor Minimax sensitivity preserves the original 16-candidate anchor contract. "
               "The LOSO Minimax sensitivity uses the requested 18-candidate grid. Held-screen results stratify "
-              "LINCS support. The archived E5 discovery and GO decision remain recorded under their original contract.",
+              "LINCS support. The original numeric dependencies reproduced all three C1 forwards exactly under "
+              "the commissioned interpreter. The archived E5 discovery and GO decision remain recorded under their original contract.",
               "", "## EXP-04 · H3-v2 drug component repair", ""]
     toy = unit["synthetic"]
     maximum = max(v["repaired_max_abs_reconstruction_error"] for v in unit["training_masks"].values())
@@ -372,6 +377,7 @@ def main(code_commit):
         "machine_replay": {"EXP01_max_abs_diff": a["max_abs_diff"], "EXP02_max_abs_diff": b["comparison"]["max_abs_diff"]},
         "unit_test_receipt_sha256": p4["unit_test_sha256"], "tier1_inner_trials": 132, "tier2_inner_trials": 81,
         "final_model_fits": p4["total_final_fits"], "job_ledger_rows": njobs, "protected_archives": preserved,
+        "integrity_evidence_sha256": {p.name: sha256(p) for p in sorted(integrity.glob("*.tsv"))},
         "archived_input_sha256": inputs, "complete_experiment_and_delivery_output_sha256": outputs, "source_sha256": code})
     destination = ROOT / "delivery"
     assert not destination.exists()

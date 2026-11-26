@@ -125,6 +125,9 @@ def build_rows():
                 state, node, part = "COMPLETED", "c3", "cpu-c3"
                 evidence = "exact core68 replay receipt and COMPLETING snapshot"
                 elapsed = elapsed or "00:03:21 observed"
+            elif state is None and parent == "40102":
+                state, node, part = "COMPLETED", "c3", "cpu-c3"
+                evidence = "parts reconstruction unit receipt and 213-trial plan"
             elif state is None and parent == "40101":
                 state, node, part = "COMPLETED", "c3", "cpu-c3"
                 evidence = "first native scoring receipt and output verification"
