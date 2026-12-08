@@ -264,7 +264,7 @@ def preamble(path, marker, title, initial, supplementary=False):
     updated = re.sub(r"Functional anchor measurements augment transcriptomic drug response prediction in retrospective cancer screens|"
                      r"Five functional anchors improve per-drug sensitivity ranking in retrospective in vitro cancer screens",
                      title, original)
-    updated = updated.replace("v19", "v23").replace("v20", "v23").replace("v21", "v23").replace("v22", "v23")
+    updated = updated.replace("v19", "v24").replace("v20", "v24").replace("v21", "v24").replace("v22", "v24").replace("v23", "v24")
     updated = updated.replace("Figures S1--S4, and Tables S1--S10", "Figures S1--S5, and Tables S1--S14")
     updated = updated.replace("Figures S1--S5, and Tables S1--S13", "Figures S1--S5, and Tables S1--S14")
     updated = updated.replace(r"\hspace{4pt}OPEN\hspace{4pt}", r"\hspace{4pt}DRAFT\hspace{4pt}")

@@ -111,14 +111,14 @@ def verify_formats(build):
     assets = [EXPORT / name for name in ("PaperA_NatureComms_Typeset.pdf", "PaperA_Supplementary_Information.pdf",
                                          "PaperA_Manuscript_Submission.docx")]
     for path in assets:
-        assert digest(path) == digest(path.with_stem(path.stem + "_v23")), path
+        assert digest(path) == digest(path.with_stem(path.stem + "_v24")), path
     for name in ("PaperA_Manuscript_Source.md", "PaperA_NatureComms.tex", "PaperA_Supplementary_Information.tex", "style_docx.py"):
         assert "\u2014" not in (EXPORT / name).read_text(), name
     a, footer, paragraphs = docx(assets[2])
     _, _, original = docx(build / "unstyled.docx")
     # Style operations merge empty header cells. Text and inline math must be byte-identical.
     assert tuple(filter(None, paragraphs)) == tuple(filter(None, original))
-    assert any("v23" in node.text for node in footer.iter(W + "t") if node.text)
+    assert any("v24" in node.text for node in footer.iter(W + "t") if node.text)
     assert all("\u2014" not in p for p in paragraphs)
     # R2 check: Data availability and Code availability are peer unnumbered Heading2 sections in DOCX
     heading_styles = {}
@@ -150,7 +150,7 @@ def verify_formats(build):
     for title in ("S5", "S8", "S9", "S10", "S11", "S12", "S13", "S14"):
         assert title in supplement
     supp_compact = re.sub(r"\s+", "", supplement)
-    assert "RNA_Gene_Axis_14421_LICOB.tsv" in supp_compact and "PAPER_A_V23_ARTIFACT_PROVENANCE.tsv" in supp_compact
+    assert "RNA_Gene_Axis_14421_LICOB.tsv" in supp_compact and "PAPER_A_V24_ARTIFACT_PROVENANCE.tsv" in supp_compact
     for commit in ("fa64b59", "37d4f29", "6f6d843", "1912b5d"):
         assert commit in supplement, f"Missing commit {commit} in S3"
     assert "MKI67" in supplement and "KIF11" in supplement
@@ -171,7 +171,16 @@ def verify_formats(build):
         assert phrase in res_flat, f"Missing post-hoc topic {phrase} in Results"
     disc_flat = " ".join(disc_sec.split())
     assert "accounted for the pan-cancer gain" not in disc_flat
-    assert "in 27 LIMORE lines yielded an uncertain change in that cohort" in disc_flat
+    assert "Measured doubling time was available for only 27 of the LIMORE lines analyzed here" in disc_flat
+    assert "The RNA proliferation score is an indirect proxy rather than a measured growth rate." in disc_flat
+    # Check D01 & R03 ordering on linear Word DOCX reading order (pdftotext scrambles 2-column order)
+    word_flat = " ".join(paragraphs)
+    assert word_flat.index("In the pan-cancer aggregate, Dual improved") < word_flat.index("Retrospective analysis of viability measurements from 2D cell cultures")
+    assert word_flat.index("In the exploratory HCC analyses") < word_flat.index("Measured doubling time was available for only 27")
+    assert word_flat.index("higher mean inner-validation NDCG@5 and per-drug") < word_flat.index("Across six exploratory drug-by-cohort evaluations")
+    assert "Anchor budgets, tissue consistency, and modeling choices" in word_flat
+    assert "bringing the within-cohort total to 6 of 12" in word_flat
+    assert "E2 criteria" not in supplement
     references = main.split("References", 1)[1]
     assert [int(v) for v in re.findall(r"^\s*(\d+)\.\s+", references, re.M)] == list(range(1, 38))
     # R1 check: every reference 1..37 is cited in canonical markdown body/supplement

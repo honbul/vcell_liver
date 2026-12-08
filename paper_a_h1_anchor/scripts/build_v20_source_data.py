@@ -1,4 +1,4 @@
-"""Write itemized source tables for the v23 submission and the artifact checksum index."""
+"""Write itemized source tables for the v24 submission and the artifact checksum index."""
 import csv
 import json
 import re
@@ -14,7 +14,7 @@ from vc_build.io import sha256
 
 OUT = TABLES / "source_data"
 MD = PROJECT / "exports/PaperA_Manuscript_Source.md"
-RECORD = TABLES / "PAPER_A_V23_ARTIFACT_PROVENANCE.tsv"
+RECORD = TABLES / "PAPER_A_V24_ARTIFACT_PROVENANCE.tsv"
 LICOB_MATRIX = BASE / "vc_build_v1/hcc-drugdis-fc66d2991e499a03b92778347a8a251d0bd9eb7c/LICOB.parquet"
 CORE_RNA = BASE / "vc_build_v1/v0plus-runs/source-core-92aa482/core/train/rna.parquet"
 CROSS_RNA = BASE / "vc_build_v1/function/cross-v1/test_inputs/rna.parquet"
@@ -108,7 +108,7 @@ def export_plot_data():
     tsv(OUT / "RNA_Gene_Axis_14421_LICOB.tsv", ("index_1based", "hgnc_symbol"),
         [(i, g) for i, g in enumerate(cold_cols, 1)])
     (OUT / "README.md").write_text(
-        "# Paper A v23 Source Data\n\n"
+        "# Paper A v24 Source Data\n\n"
         "Table TSVs reproduce the displayed cells for Main Tables 1–2 and Supplementary Tables S1–S14. "
         "Supplementary Methods tables include the input and model tables. "
         "Names ending in Full_Precision or Archived_Paired carry the linked machine estimates, including "
