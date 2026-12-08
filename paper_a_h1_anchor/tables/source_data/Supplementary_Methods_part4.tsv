@@ -1,0 +1,19 @@
+Family	Parameter (Code Key)	Initial Candidates	Admissible Expansion Range	Role / Constraint
+Family A	ridge ($\lambda$)	$\{0.003, 0.03, 0.3, 3.0, 100.0\}$	$[3\times 10^{-5}, 1000]$	Kernel / EB ridge penalty (distinct from $\lambda_{\text{sel}}$)
+Family A	alpha ($\alpha$)	$\{0, 0.25, 0.5, 0.75, 0.95\}$	$[0, 1]$	Prior covariance shrinkage weight
+Family A	width ($w$)	$\{0.05, 0.25, 1.0, 4.0, 16.0\}$	$[0.003, 256]$	Masked Gaussian RBF / product anchor bandwidth
+Family A	rna_weight ($w_{\text{RNA}}$)	$\{0, 0.25, 0.5, 0.75, 0.95\}$	$[0, 1]$	RNA kernel mixing weight (0 in Anchor-only)
+Family A	prior	$\{\text{pan}, \text{chem}\}$	Fixed categorical	Prior covariance source (pan-cancer or $K_{\text{chem}}$)
+Family B	lr	$\{0.02, 0.05, 0.12\}$	$[4\times 10^{-5}, 0.5]$	Boosting learning rate
+Family B	leaves (num_leaves) / depth (max_depth)	$\{7, 15, 31\}$ / $\{3, 5, 8\}$	$[2, 127]$ / $[1, 32]$	Tree leaf count and depth limits
+Family B	children (min_data_in_leaf)	$\{5, 12, 25\}$	$[2, 128]$	Minimum samples per tree leaf
+Family B	subsample / cols (feature_fraction)	$\{0.55, 0.8, 1.0\}$	$[0.12, 1.0]$	Row and feature subsampling fractions
+Family B	l2 (lambda_l2) / rounds	$\{0.05, 1.0, 8.0\}$ / $\{35, 80, 150\}$	$[10^{-4}, 100]$ / $[12, 360]$	L2 leaf penalty / boosting iterations (patience 12)
+Family B	objective / blend	l2, huber, rank, dual (blend $\in \{0.15, 0.35, 0.65\}$)	Fixed / $[0, 1]$	Loss type (rank = LambdaRank; dual = regression–ranking blend)
+Family C	hidden ($H$) / heads	$\{24, 48, 96\}$ / $\{2, 4, 8\}$	$[1, 2048]$ / $[1, 64]$	Model width and heads ($H \bmod \text{heads} = 0$, $1 \le \text{heads} \le H$)
+Family C	dropout / decay (weight_decay)	$\{0.1, 0.25, 0.4\}$ / $\{10^{-5}, 10^{-3}, 10^{-2}\}$	$[0, 1]$ / $[0, 16]$	Regularization in attention and MLPs
+Family C	lr / epochs	$\{3\times 10^{-4}, 10^{-3}, 3\times 10^{-3}\}$ / $\{50, 100, 150\}$	$[10^{-7}, 2]$ / $[1, 1600]$	AdamW peak rate (cosine min $0.05\,\text{lr}$) / max epochs
+Family C	rank_weight ($w_{\text{rank}}$) / rho_weight ($w_\rho$)	$\{0, 0.35, 0.9\}$ / $\{0, 0.2, 0.5\}$	$[0, 32]$ / $[0, 16]$	Ranking loss and per-drug $\rho$ loss weights
+Family C	rank_objective	$\{\text{listnet}, \text{pairwise}\}$	Fixed categorical	Top-five listwise or pairwise ranking loss
+Family D	top ($M$) / blend	$\{6, 12, 20\}$ / $\{0.10, 0.30, 0.55\}$	$[5, 60]$ / $[0, 1]$	Top-M reranked shortlist size and score blend
+Family D	stage (Stage 1 EB) + shared tree grid	ridge $\in \{0.03, 0.3, 3.0\}$, alpha $\in \{0.25, 0.65\}$, prior $\in \{\text{pan}, \text{chem}\}$, clip = 3.0	Fixed candidates + Family B ranges	Base predictor in Stage 1; LambdaRank tree parameters match Family B

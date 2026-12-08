@@ -1,0 +1,33 @@
+{
+  "script": "scripts/run_h1v2_posthoc_tables.py",
+  "new_model_fits": 0,
+  "tki_bootstrap_draws": 2000,
+  "tki_replay_max_abs_diff_vs_archived": 4.995005520314066e-10,
+  "pancancer_table_s2_paired_rows": 128,
+  "pancancer_paired_source_sha256": "5755350bf7b599bd8276d17e4ab1f451bf05afdd3043264758efabf97b51345b",
+  "shortlist_audit": {
+    "max_abs_diff_vs_H1V2_A1_PRACTICAL_TOP5": 7.105427357601002e-15,
+    "weighting_rule": "per-screen sample mean; Tier1-macro = equal-weight average of CTRPv2 (n=622), GDSC2 (n=680), and PRISM20Q2 (n=430)",
+    "tie_handling_rule": "deterministic stable descending mergesort (argsort(-score, kind='mergesort')) over observed finite Q8 entries per held-out sample",
+    "case_selection_rule": "representative CTRPv2 samples with pure anchor-driven delta (|hits_d5 - hits_d0| = 2 and |hits_d5 - hits_b1| = 2): PT-WEet0z (0->0->2), PT-Y9w387 (2->2->4), PT-kbk41J (3->3->1)",
+    "n_case_rows_verified": 11
+  },
+  "stage1_inner_diagnostics_audit": {
+    "source_file": "nextgen_v2/h1_v2/release-a/H1V2_INNER_ANCHORS.tsv",
+    "source_sha256": "1c3e33e6b68524c1fdaf34622cb54ed96589a3981caa1ef19dbd23272b88f151",
+    "fixed8_rows": 831,
+    "task_modality_folds": 31,
+    "max_abs_diff_by_task": 1.1102230246251565e-16,
+    "max_abs_diff_cohort": 9.8879238130678e-17
+  },
+  "table_sha256": {
+    "H1V2_PANCANCER_TABLE_S2_PAIRED.tsv": "dad41ee98b08561f3954f4b673ee13e94e39109143be9c4aee4104c266530fd0",
+    "H1V2_HCC_TKI_PAIRED_95CI.tsv": "bb7bc02495b312ac78d311a0fb3c31bc99b265cb93d233cbe5b91f51899c57b4",
+    "H1V2_A1_PRACTICAL_TOP5.tsv": "26c036a469b6d39e4871a6e34722809d98e152d4bc6188300ce8b94e4f37ab4b",
+    "H1V2_A1_CASE_EXAMPLES.tsv": "cd8fe5664bcfcf8c0ee50eecef7088ae36449360a5e636127e94d11cf7d32679",
+    "H1V2_SELECTED_ANCHORS_MOA.tsv": "77c7f00f8497c5bf3ea128b05ea1f671e130e8b3eb6d364a05a59e123915c119",
+    "H1V2_STAGE1_INNER_DIAGNOSTICS_BY_TASK.tsv": "1a0fb257833ae28c5331da7f2a97d980a8e44d0e0d3734279127777b116f7b3c",
+    "H1V2_STAGE1_INNER_DIAGNOSTICS_COHORT.tsv": "c1f73937e46658bd0edd5a2f730dc6af06d5b99d1f6ec45fbb5ec803a531fcd1",
+    "PAPER_A_V17_ARTIFACT_PROVENANCE.tsv": "34ddf32adceeeaa63de5e96692f120aa4713735d153328037fbb3527fa84df46"
+  }
+}

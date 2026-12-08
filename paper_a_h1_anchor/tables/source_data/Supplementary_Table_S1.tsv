@@ -1,0 +1,8 @@
+Study (Venue, Year)	Inputs & Adaptation Unit	Assay / Label Budget	Prediction Target	Contrast with Present Study
+TCRP (Nat. Cancer, 2021) [15]	Basal omics + K labeled samples from target tissue	Multiple target-tissue samples	Drug sensitivity	Single unseen sample (K = 5 anchors) + 2D dose/rep compression
+AnchorDrug (SDM, 2025) [16]	Active-learning selection of K anchor drugs	Anchor count K	Perturbation gene expression	Viability prediction decomposing top-5 ranking vs. per-drug $\rho$
+scTherapy (Nat. Commun., 2024) [17]	Single-cell RNA sequencing prioritization (+ ex vivo validation)	scRNA input; ex vivo validation	Monotherapy & combinations	Bulk RNA + retrospective 2D minimal-well accounting
+CellHit (NAR, 2025) [18]	Basal transcriptomics aligned to reference screens	0 incremental drug wells	Drug sensitivity	Adds K = 5 functional anchors over B1 and matched K = 0
+PPC (bioRxiv preprint, 2026) [19]	Multi-study ex vivo viability harmonization (contrastive Bayes)	Sparse drug and dose observations	Harmonized viability	Pairs bulk RNA + K = 5 anchors with explicit 2D well accounting
+DrEval (Nat. Commun., 2026) [20] & IMPROVE (BiB, 2026) [21]	Standardized omics & cross-study splits	0 incremental drug wells	Rigorous DRP benchmarking	Adds functional controls (B2–B4, K = 0, permutations) & 2D subsampling
+Present Retrospective Study	Basal RNA + K = 5 functional anchors	5 anchor drugs (27–92 2D wells)	In vitro viability (NDCG@5, P@5, $\rho$, inter. $\rho$)	Pan-cancer 2D screens + exploratory HCC 2D/3D cohorts

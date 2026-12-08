@@ -1,0 +1,5 @@
+Family	Inputs and RNA use	Fitting and loss	Search parameters
+A	Anchor levels or residuals and a covariance or kernel. Dual uses the RNA base and may use the RNA kernel.	Empirical Bayes shrinkage, masked kernel ridge, or separable product ridge	Ridge penalty, prior weight, kernel width
+B	Anchors and masks, compound features, base scores and RNA PCs for Dual	LightGBM regression, LambdaRank or a blend	Objective, learning rate, tree size, blend
+C	Anchors as a set, compound embeddings and RNA PCs for Dual	AdamW with Smooth L1, per-drug correlation and ranking terms	Hidden width, attention heads, loss weights
+D	Out-of-fold empirical Bayes scores with B-type features and RNA PCs for Dual	LambdaRank adjusts the top $M$ candidates from the first stage	$M$, blend, first-stage prior
