@@ -1,4 +1,4 @@
-"""Write itemized source tables for the v24 submission and the artifact checksum index."""
+"""Write itemized source tables for the v25 submission and the artifact checksum index."""
 import csv
 import json
 import re
@@ -14,7 +14,7 @@ from vc_build.io import sha256
 
 OUT = TABLES / "source_data"
 MD = PROJECT / "exports/PaperA_Manuscript_Source.md"
-RECORD = TABLES / "PAPER_A_V24_ARTIFACT_PROVENANCE.tsv"
+RECORD = TABLES / "PAPER_A_V25_ARTIFACT_PROVENANCE.tsv"
 LICOB_MATRIX = BASE / "vc_build_v1/hcc-drugdis-fc66d2991e499a03b92778347a8a251d0bd9eb7c/LICOB.parquet"
 CORE_RNA = BASE / "vc_build_v1/v0plus-runs/source-core-92aa482/core/train/rna.parquet"
 CROSS_RNA = BASE / "vc_build_v1/function/cross-v1/test_inputs/rna.parquet"
@@ -66,7 +66,7 @@ def export_plot_data():
     h1_pairs = pd.read_csv(score / "H1V2_PAIRED_95CI.tsv", sep="\t")
     metric = ["ndcg_at_5", "within_drug_spearman"]
     figure2 = h1[(h1.study == "Tier1-macro") & (h1.panel == "Q8") & h1.metric.isin(metric)]
-    figure2 = figure2[figure2.arm.isin(["H1-v2-Dual-Best", "H1-v2-AnchorOnly-Best", "B0", "B1"])]
+    figure2 = figure2[figure2.arm.isin(["H1-v2-Dual-Best", "H1-v2-AnchorOnly-Best", "B0", "B1", "B2"])]
     figure2.to_csv(OUT / "Figure_2a_Anchor_Budget.tsv", sep="\t", index=False)
     tissue = pd.read_csv(score / "H1V2_PANCANCER_BY_TISSUE.tsv", sep="\t")
     tissue = tissue[(tissue.arm == "H1-v2-Dual-Best") & (tissue.metric == "within_drug_spearman") &
@@ -108,17 +108,19 @@ def export_plot_data():
     tsv(OUT / "RNA_Gene_Axis_14421_LICOB.tsv", ("index_1based", "hgnc_symbol"),
         [(i, g) for i, g in enumerate(cold_cols, 1)])
     (OUT / "README.md").write_text(
-        "# Paper A v24 Source Data\n\n"
+        "# Paper A v25 Source Data\n\n"
         "Table TSVs reproduce the displayed cells for Main Tables 1–2 and Supplementary Tables S1–S14. "
         "Supplementary Methods tables include the input and model tables. "
         "Names ending in Full_Precision or Archived_Paired carry the linked machine estimates, including "
         "Table_S14_Matched_B2_B3_Full_Precision.tsv and Table_S14_LIMORE_Nested_vs_Fixed_Full_Precision.tsv. "
         "Ordered RNA gene axes are archived in RNA_Gene_Axis_17871_PanCancer_LIMORE.tsv and RNA_Gene_Axis_14421_LICOB.tsv. "
         "The four priority receipts and their TSVs in the parent directory document denominators, masks, aggregation, and verification.\n\n"
-        "Figures 1 and S1 are schematics. The schedules and cohort counts they depict are reported in Tables 1 and 2 "
-        "and Supplementary Table S6. Figure 2b uses the Bsimple comparator, which was B1 in all pan-cancer folds. "
-        "The cohort contrasts in Figure 4 and the exploratory TKI contrasts in Figure S5 use the displayed subsets "
-        "from Supplementary Tables S8 and S9.\n"
+        "Figures 1 and S1 are programmatic vector schematics (Figure 1 editable SVG, PDF, and 600-dpi PNG in figures/). "
+        "The schedules and cohort counts they depict are reported in Tables 1 and 2 and Supplementary Table S6. "
+        "Figure 2a includes locked pan-cancer B2 (K = 5) alongside Dual, Anchor-only, B0, and B1; Figure 2b uses "
+        "the Bsimple comparator, which was B1 in all pan-cancer folds. The cohort contrasts in Figure 4 (including "
+        "post-hoc exact-Dual-anchor B2 sensitivity rows from Table S14 and the transfer B2 row from Table S8) and the "
+        "exploratory TKI contrasts in Figure S5 use the displayed subsets from Supplementary Tables S8, S9, and S14.\n"
     )
 
 
