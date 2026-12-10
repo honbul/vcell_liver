@@ -53,9 +53,9 @@
 % Header / Footer
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\fontsize{7.5}{9}\selectfont\color{ncslate}\textbf{ARTICLE} \quad|\quad \textit{Nature Communications Style Layout (v25)}}
+\fancyhead[L]{\fontsize{7.5}{9}\selectfont\color{ncslate}\textbf{ARTICLE} \quad|\quad \textit{Nature Communications Style Layout (v26)}}
 \fancyhead[R]{\fontsize{7.5}{9}\selectfont\color{ncslate}Functional Anchors for Drug Response Prediction}
-\fancyfoot[L]{\fontsize{7.5}{9}\selectfont\color{ncslate}\textit{Manuscript Revision v25 \quad|\quad Functional Anchors for Drug Response Prediction}}
+\fancyfoot[L]{\fontsize{7.5}{9}\selectfont\color{ncslate}\textit{Manuscript Revision v26 \quad|\quad Functional Anchors for Drug Response Prediction}}
 \fancyfoot[R]{\fontsize{7.5}{9}\selectfont\color{ncnavy}\textbf{\thepage}}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{ncrule}\leaders\hrule height \headrulewidth\hfill}}
@@ -63,7 +63,7 @@
 
 \fancypagestyle{firstpage}{
   \fancyhf{}
-  \fancyfoot[L]{\fontsize{7.5}{9}\selectfont\color{ncslate}\textit{Manuscript Revision v25 \quad|\quad Two-Column Article Layout}}
+  \fancyfoot[L]{\fontsize{7.5}{9}\selectfont\color{ncslate}\textit{Manuscript Revision v26 \quad|\quad Two-Column Article Layout}}
   \fancyfoot[R]{\fontsize{7.5}{9}\selectfont\color{ncnavy}\textbf{\thepage}}
   \renewcommand{\headrulewidth}{0pt}
 }
@@ -126,7 +126,7 @@
   % Authors & Affiliations
   {\fontsize{9.5}{12}\selectfont\bfseries Author List [To be completed prior to submission]$^{1,\ast}$}\\[2pt]
   {\fontsize{7.8}{10}\selectfont\color{ncslate}
-  $^{1}$Department / Institution [To be completed prior to submission]. $^{\ast}$Correspondence: [To be completed prior to submission] \quad|\quad Revision v25 (December 2026).}
+  $^{1}$Department / Institution [To be completed prior to submission]. $^{\ast}$Correspondence: [To be completed prior to submission] \quad|\quad Revision v26 (December 2026).}
   \vspace{7pt}
 
   % Shaded Abstract Box
@@ -333,9 +333,9 @@ Retrospective analysis of viability measurements from 2D cell cultures showed th
 
 In GDSC2 Dual, reconstructing response summaries from raw curves accounted for 76.2\% of the total correlation decrease from published anchors to the three-concentration design (Reduced-3pt). Although the same trapezoidal estimator was used across full and reduced grids to compare concentration thinning consistently, reconstruction also changed normalization, quality control, and calibration, preventing attribution to a single preprocessing step. It nevertheless highlights the need to align response processing between reference data and new assays {[}23--27{]}.
 
-In the exploratory HCC cohorts, Dual improved per-drug ranking over gene expression alone, while its additional benefit over a scalar sensitivity adjustment remained uncertain, and top-five gains over gene expression alone remained uncertain in both cohorts. Compared with separately selected Anchor-only models, Dual achieved higher Precision@5 in LIMORE, whereas all four Dual-versus-Anchor-only intervals in LICOB included zero. Under the primary selection weight (\(\lambda_{\text{sel}} = 0.12\)), Dual recovered fewer observed top-five drugs than B1 on average in LICOB, with an uncertain paired difference.
+In the exploratory HCC cohorts, Dual improved per-drug ranking over gene expression alone. Its per-drug advantage over B2 and its top-five advantage over gene expression alone remained uncertain. Compared with separately selected Anchor-only models, Dual achieved higher Precision@5 in LIMORE, whereas all four Dual-versus-Anchor-only intervals in LICOB included zero. Under the primary selection weight (\(\lambda_{\text{sel}} = 0.12\)), Dual recovered fewer observed top-five drugs than B1 on average in LICOB, with an uncertain paired difference.
 
-Reference size, biological composition, drug panels, assay protocols, and model selection differed across HCC cohorts. In LIMORE, the nested predictor underperformed fixed Family A in a post-hoc comparison on the same held-out lines (\textbf{Supplementary Table S14}). LICOB model choices and shortlist performance also changed with the selection weight (\textbf{Supplementary Table S10}). These findings show that performance within these cohorts was sensitive to modeling choices.
+Reference size, biological composition, drug panels, assay protocols, and model selection differed across HCC cohorts. In LIMORE, the nested predictor had lower per-drug \(\rho\) and NDCG@5 than fixed Family A in a post-hoc comparison on the same held-out lines (\textbf{Supplementary Table S14}). LICOB model choices and shortlist performance also changed with the selection weight (\textbf{Supplementary Table S10}). These findings show that performance within these cohorts was sensitive to modeling choices.
 
 These between-cohort differences prevent attribution of the HCC results to cohort size or culture format alone. The original LICOB study reported molecular and growth differences in its broader biobank {[}32{]}, but we did not reassess those properties in the 38 donors analyzed here. Measured doubling time was available for only 27 of the LIMORE lines analyzed here; exploratory adjustment within this subset yielded an uncertain change in the Dual--B1 difference (\textbf{Supplementary Table S13}).
 
@@ -441,12 +441,12 @@ Sample-count weighting, replay checks, and replicate AUC precision are detailed 
 \hypertarget{data-availability}{%
 \subsection{Data availability}\label{data-availability}}
 
-The input data were obtained from CTRPv2.1, GDSC2, PRISM 20Q2, DepMap Public 25Q3, LIMORE (GEO GSE97098), and the LICOB response tables and DrugDis expression release. Source data for the figures and tables, ordered gene lists, analysis outputs, and provenance records are provided in the accompanying reproducibility package ({\normalfont\ttfamily\nolinkurl{PaperA_v25_Reproducibility_Package.zip}}) and archived under {\normalfont\ttfamily\nolinkurl{paper_a_h1_anchor/}} in \href{https://github.com/honbul/vcell_liver/tree/main/paper_a_h1_anchor}{honbul/vcell\_liver}. \textbf{Supplementary Methods S3} specifies source versions, access conditions, and artifact locations.
+The input data were obtained from CTRPv2.1, GDSC2, PRISM 20Q2, DepMap Public 25Q3, LIMORE (GEO GSE97098), and the LICOB response tables and DrugDis expression release. Source data for the figures and tables, ordered gene lists, analysis outputs, and provenance records are provided in the accompanying reproducibility package ({\normalfont\ttfamily\nolinkurl{PaperA_v26_Reproducibility_Package.zip}}) and archived under {\normalfont\ttfamily\nolinkurl{paper_a_h1_anchor/}} in \href{https://github.com/honbul/vcell_liver/tree/main/paper_a_h1_anchor}{honbul/vcell\_liver}. \textbf{Supplementary Methods S3} specifies source versions, access conditions, and artifact locations.
 
 \hypertarget{code-availability}{%
 \subsection{Code availability}\label{code-availability}}
 
-Analysis, verification, and figure-generation code is provided in {\normalfont\ttfamily\nolinkurl{PaperA_v25_Reproducibility_Package.zip}} and archived under {\normalfont\ttfamily\nolinkurl{paper_a_h1_anchor/scripts/}} in \href{https://github.com/honbul/vcell_liver/tree/main/paper_a_h1_anchor}{honbul/vcell\_liver}, alongside the pinned core pipeline branches in the same repository. \textbf{Supplementary Methods S3} documents the code commits, SHA-256 checksums, and links between scripts and reported outputs.
+Analysis, verification, and figure-generation code is provided in {\normalfont\ttfamily\nolinkurl{PaperA_v26_Reproducibility_Package.zip}} and archived under {\normalfont\ttfamily\nolinkurl{paper_a_h1_anchor/scripts/}} in \href{https://github.com/honbul/vcell_liver/tree/main/paper_a_h1_anchor}{honbul/vcell\_liver}, alongside the pinned core pipeline branches in the same repository. \textbf{Supplementary Methods S3} documents the code commits, SHA-256 checksums, and links between scripts and reported outputs.
 
 \textbf{Author contributions, competing interests, and funding:} {[}To be completed prior to submission{]}
 

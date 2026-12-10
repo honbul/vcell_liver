@@ -34,7 +34,7 @@ def set_row_keep_next(tr: ET.Element) -> None:
             ensure_pPr_flag(p, "keepNext")
 
 
-def build_footer_xml(version_label: str = "v25") -> bytes:
+def build_footer_xml(version_label: str = "v26") -> bytes:
     xml_str = f'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:ftr xmlns:w="{W_NS}">
   <w:p>
@@ -74,7 +74,7 @@ def build_footer_xml(version_label: str = "v25") -> bytes:
 
 def style_docx(docx_path: Path) -> None:
     tmp_path = docx_path.with_suffix(".tmp.docx")
-    footer_rid = "rIdFooterV25"
+    footer_rid = "rIdFooterV26"
     with zipfile.ZipFile(docx_path, "r") as zin, zipfile.ZipFile(tmp_path, "w", zipfile.ZIP_DEFLATED) as zout:
         existing_names = set(zin.namelist())
         for item in zin.infolist():
@@ -328,7 +328,7 @@ def style_docx(docx_path: Path) -> None:
                 data = ET.tostring(root, encoding="utf-8", xml_declaration=True)
             zout.writestr(item, data)
         if "word/footer1.xml" not in existing_names:
-            zout.writestr("word/footer1.xml", build_footer_xml("v25"))
+            zout.writestr("word/footer1.xml", build_footer_xml("v26"))
     shutil.move(tmp_path, docx_path)
     print("STYLED DOCX:", docx_path)
 

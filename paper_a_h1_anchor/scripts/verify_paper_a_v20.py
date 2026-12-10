@@ -111,14 +111,14 @@ def verify_formats(build):
     assets = [EXPORT / name for name in ("PaperA_NatureComms_Typeset.pdf", "PaperA_Supplementary_Information.pdf",
                                          "PaperA_Manuscript_Submission.docx")]
     for path in assets:
-        assert digest(path) == digest(path.with_stem(path.stem + "_v25")), path
+        assert digest(path) == digest(path.with_stem(path.stem + "_v26")), path
     for name in ("PaperA_Manuscript_Source.md", "PaperA_NatureComms.tex", "PaperA_Supplementary_Information.tex", "style_docx.py"):
         assert "\u2014" not in (EXPORT / name).read_text(), name
     a, footer, paragraphs = docx(assets[2])
     _, _, original = docx(build / "unstyled.docx")
     # Style operations merge empty header cells. Text and inline math must be byte-identical.
     assert tuple(filter(None, paragraphs)) == tuple(filter(None, original))
-    assert any("v25" in node.text for node in footer.iter(W + "t") if node.text)
+    assert any("v26" in node.text for node in footer.iter(W + "t") if node.text)
     assert all("\u2014" not in p for p in paragraphs)
     # R2 check: Data availability and Code availability are peer unnumbered Heading2 sections in DOCX
     heading_styles = {}
@@ -150,7 +150,8 @@ def verify_formats(build):
     for title in ("S5", "S8", "S9", "S10", "S11", "S12", "S13", "S14"):
         assert title in supplement
     supp_compact = re.sub(r"\s+", "", supplement)
-    assert "RNA_Gene_Axis_14421_LICOB.tsv" in supp_compact and "PAPER_A_V25_ARTIFACT_PROVENANCE.tsv" in supp_compact
+    assert "RNA_Gene_Axis_14421_LICOB.tsv" in supp_compact and "PAPER_A_V26_ARTIFACT_PROVENANCE.tsv" in supp_compact
+    assert "PAPER_A_V26_NUMERIC_VERIFICATION_AUDIT.tsv" in supp_compact
     for commit in ("fa64b59", "37d4f29", "6f6d843", "1912b5d"):
         assert commit in supplement, f"Missing commit {commit} in S3"
     assert "MKI67" in supplement and "KIF11" in supplement
@@ -163,6 +164,10 @@ def verify_formats(build):
     main_tex = (EXPORT / "PaperA_NatureComms.tex").read_text()
     assert "fig1_study_design.pdf" in main_tex, "Figure 1 must embed vector PDF in LaTeX"
     assert len(rows("Figure_4_Source_Data.tsv")) == 48
+    assert len(rows("PAPER_A_V26_NUMERIC_VERIFICATION_AUDIT.tsv")) == 9
+    assert "Its per-drug advantage over B2 and its top-five advantage over gene expression alone remained uncertain." in " ".join(paragraphs)
+    assert "had lower per-drug ρ and NDCG@5 than fixed Family A" in " ".join(paragraphs)
+    assert "On within-sample ranking, the same matched contrast improved Precision@5" in " ".join(paragraphs)
     assert "0.5985" in " ".join(main.split()) and "0.5990" not in " ".join(main.split())
     assert "0.349" not in " ".join(main.split()) and "0.349" not in " ".join(supplement.split())
     assert "0.501" not in " ".join(supplement.split())
