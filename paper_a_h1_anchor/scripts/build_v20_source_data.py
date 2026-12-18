@@ -1,4 +1,4 @@
-"""Write itemized source tables for the v26 submission and the artifact checksum index."""
+"""Write itemized source tables for the v27 submission and the artifact checksum index."""
 import csv
 import json
 import re
@@ -14,7 +14,7 @@ from vc_build.io import sha256
 
 OUT = TABLES / "source_data"
 MD = PROJECT / "exports/PaperA_Manuscript_Source.md"
-RECORD = TABLES / "PAPER_A_V26_ARTIFACT_PROVENANCE.tsv"
+RECORD = TABLES / "PAPER_A_V27_ARTIFACT_PROVENANCE.tsv"
 LICOB_MATRIX = BASE / "vc_build_v1/hcc-drugdis-fc66d2991e499a03b92778347a8a251d0bd9eb7c/LICOB.parquet"
 CORE_RNA = BASE / "vc_build_v1/v0plus-runs/source-core-92aa482/core/train/rna.parquet"
 CROSS_RNA = BASE / "vc_build_v1/function/cross-v1/test_inputs/rna.parquet"
@@ -83,6 +83,7 @@ def export_plot_data():
         "Figure_S3_CTRPv2_Composition.tsv": TABLES / "E2_CTRPV2_INCLUDED_VS_EXCLUDED_PERF.tsv",
         "Figure_S4_LICOB_Fitting_Donor_Count.tsv": release / "H1V2_LICOB_SAMPLE_SIZE.tsv",
         "Figure_S5_HCC_TKI_Paired.tsv": TABLES / "Figure_S5_Source_Data.tsv",
+        "Figure_S6_Per_Drug_B1_vs_Dual.tsv": TABLES / "Figure_S6_Per_Drug_B1_vs_Dual.tsv",
     }.items():
         copyfile(path, OUT / name)
     for study, arms, label in [
@@ -108,7 +109,7 @@ def export_plot_data():
     tsv(OUT / "RNA_Gene_Axis_14421_LICOB.tsv", ("index_1based", "hgnc_symbol"),
         [(i, g) for i, g in enumerate(cold_cols, 1)])
     (OUT / "README.md").write_text(
-        "# Paper A v26 Source Data\n\n"
+        "# Paper A v27 Source Data\n\n"
         "Table TSVs reproduce the displayed cells for Main Tables 1–2 and Supplementary Tables S1–S14. "
         "Supplementary Methods tables include the input and model tables. "
         "Names ending in Full_Precision or Archived_Paired carry the linked machine estimates, including "
@@ -120,7 +121,10 @@ def export_plot_data():
         "Figure 2a includes locked pan-cancer B2 (K = 5) alongside Dual, Anchor-only, B0, and B1; Figure 2b uses "
         "the Bsimple comparator, which was B1 in all pan-cancer folds. The cohort contrasts in Figure 4 (including "
         "post-hoc exact-Dual-anchor B2 sensitivity rows from Table S14 and the transfer B2 row from Table S8) and the "
-        "exploratory TKI contrasts in Figure S5 use the displayed subsets from Supplementary Tables S8, S9, and S14.\n"
+        "exploratory TKI contrasts in Figure S5 use the displayed subsets from Supplementary Tables S8, S9, and S14. "
+        "Figure S6 and Figure_S6_Per_Drug_B1_vs_Dual.tsv report descriptive per-drug B1 versus Dual (K = 5) Spearman "
+        "correlations computed from the frozen held-out query forecasts across CTRPv2 (66 query drugs), GDSC2 (67), "
+        "and PRISM20Q2 (67), including observation counts and contributing outer folds.\n"
     )
 
 

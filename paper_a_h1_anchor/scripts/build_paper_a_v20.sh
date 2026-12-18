@@ -2,7 +2,7 @@
 set -euo pipefail
 
 paper_dir=$(cd "$(dirname "$0")/.." && pwd)
-build_dir=${1:-$(mktemp -d /tmp/papera-v26-build.XXXXXX)}
+build_dir=${1:-$(mktemp -d /tmp/papera-v27-build.XXXXXX)}
 mkdir -p "$build_dir"
 build_dir=$(cd "$build_dir" && pwd)
 export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-1796688000}
@@ -35,6 +35,6 @@ for mapping in 'PaperA_NatureComms.pdf PaperA_NatureComms_Typeset.pdf' \
     'PaperA_Manuscript_Submission.docx PaperA_Manuscript_Submission.docx'; do
     read -r source target <<<"$mapping"
     cp "$build_dir/$source" "$target"
-    cp "$build_dir/$source" "${target%.*}_v26.${target##*.}"
+    cp "$build_dir/$source" "${target%.*}_v27.${target##*.}"
 done
 printf '%s\n' "$build_dir"

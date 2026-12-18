@@ -10,7 +10,7 @@ TITLE = re.compile(r'^title: "(.*)"$', re.M)
 NOTE = re.compile(r"^\*(?:Note\b|\\\*Target labels|\\\*In LIMORE|Abbreviations\b)", re.I)
 HEADER = {
     "Figure": re.compile(r"^\*\*(Figure [1-4]) \|\s*"),
-    "Supplementary Fig.": re.compile(r"^\*\*(Supplementary Fig\. S[1-5]) \|\s*"),
+    "Supplementary Fig.": re.compile(r"^\*\*(Supplementary Fig\. S[1-6]) \|\s*"),
     "Table": re.compile(r"^\*\*((?:Supplementary )?Table S?\d+(?: \(continued\))?) \|\s*"),
 }
 UNICODE = r"""
@@ -83,8 +83,12 @@ def widths(tag, heading, count):
     if count == 7:
         if tag == "Supplementary Table S10":
             return [.10, .115, .18, .105, .10, .20, .20]
+        if tag == "Supplementary Table S6":
+            return [.170, .142, .142, .142, .142, .172, .090]
         return [.22] + [.13] * 6
     if count == 6:
+        if tag == "Table 2":
+            return [.225, .105, .185, .185, .195, .105]
         if tag == "Supplementary Table S14":
             return [.16, .14, .16, .18, .18, .18]
         return [.27] + [.146] * 5
@@ -264,9 +268,10 @@ def preamble(path, marker, title, initial, supplementary=False):
     updated = re.sub(r"Functional anchor measurements augment transcriptomic drug response prediction in retrospective cancer screens|"
                      r"Five functional anchors improve per-drug sensitivity ranking in retrospective in vitro cancer screens",
                      title, original)
-    updated = updated.replace("v19", "v26").replace("v20", "v26").replace("v21", "v26").replace("v22", "v26").replace("v23", "v26").replace("v24", "v26").replace("v25", "v26")
-    updated = updated.replace("Figures S1--S4, and Tables S1--S10", "Figures S1--S5, and Tables S1--S14")
-    updated = updated.replace("Figures S1--S5, and Tables S1--S13", "Figures S1--S5, and Tables S1--S14")
+    updated = updated.replace("v19", "v27").replace("v20", "v27").replace("v21", "v27").replace("v22", "v27").replace("v23", "v27").replace("v24", "v27").replace("v25", "v27").replace("v26", "v27")
+    updated = updated.replace("Figures S1--S4, and Tables S1--S10", "Figures S1--S6, and Tables S1--S14")
+    updated = updated.replace("Figures S1--S5, and Tables S1--S13", "Figures S1--S6, and Tables S1--S14")
+    updated = updated.replace("Figures S1--S5, and Tables S1--S14", "Figures S1--S6, and Tables S1--S14")
     updated = updated.replace(r"\hspace{4pt}OPEN\hspace{4pt}", r"\hspace{4pt}DRAFT\hspace{4pt}")
     more = ""
     if supplementary:

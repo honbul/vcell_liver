@@ -111,14 +111,14 @@ def verify_formats(build):
     assets = [EXPORT / name for name in ("PaperA_NatureComms_Typeset.pdf", "PaperA_Supplementary_Information.pdf",
                                          "PaperA_Manuscript_Submission.docx")]
     for path in assets:
-        assert digest(path) == digest(path.with_stem(path.stem + "_v26")), path
+        assert digest(path) == digest(path.with_stem(path.stem + "_v27")), path
     for name in ("PaperA_Manuscript_Source.md", "PaperA_NatureComms.tex", "PaperA_Supplementary_Information.tex", "style_docx.py"):
         assert "\u2014" not in (EXPORT / name).read_text(), name
     a, footer, paragraphs = docx(assets[2])
     _, _, original = docx(build / "unstyled.docx")
     # Style operations merge empty header cells. Text and inline math must be byte-identical.
     assert tuple(filter(None, paragraphs)) == tuple(filter(None, original))
-    assert any("v26" in node.text for node in footer.iter(W + "t") if node.text)
+    assert any("v27" in node.text for node in footer.iter(W + "t") if node.text)
     assert all("\u2014" not in p for p in paragraphs)
     # R2 check: Data availability and Code availability are peer unnumbered Heading2 sections in DOCX
     heading_styles = {}
@@ -137,7 +137,7 @@ def verify_formats(build):
         width = item.find(f"{W}tblPr/{W}tblW")
         assert width.get(W + "w") == "5000" and width.get(W + "type") == "pct"
     assert len(word_tables) >= 23
-    assert len(list(a.iter(M + "oMath"))) > 100 and len(list(a.iter(W + "drawing"))) == 9
+    assert len(list(a.iter(M + "oMath"))) > 100 and len(list(a.iter(W + "drawing"))) == 10
     main, supplement = (pdf_text(path) for path in assets[:2])
     for text in (main, supplement, " ".join(paragraphs)):
         assert re.search(r"45\s*[-–−]\s*68", text), text[:100]
@@ -150,8 +150,9 @@ def verify_formats(build):
     for title in ("S5", "S8", "S9", "S10", "S11", "S12", "S13", "S14"):
         assert title in supplement
     supp_compact = re.sub(r"\s+", "", supplement)
-    assert "RNA_Gene_Axis_14421_LICOB.tsv" in supp_compact and "PAPER_A_V26_ARTIFACT_PROVENANCE.tsv" in supp_compact
+    assert "RNA_Gene_Axis_14421_LICOB.tsv" in supp_compact and "PAPER_A_V27_ARTIFACT_PROVENANCE.tsv" in supp_compact
     assert "PAPER_A_V26_NUMERIC_VERIFICATION_AUDIT.tsv" in supp_compact
+    assert "Figure_S6_Per_Drug_B1_vs_Dual.tsv" in supp_compact and "Supplementary Fig. S6" in " ".join(supplement.split())
     for commit in ("fa64b59", "37d4f29", "6f6d843", "1912b5d"):
         assert commit in supplement, f"Missing commit {commit} in S3"
     assert "MKI67" in supplement and "KIF11" in supplement
@@ -164,7 +165,17 @@ def verify_formats(build):
     main_tex = (EXPORT / "PaperA_NatureComms.tex").read_text()
     assert "fig1_study_design.pdf" in main_tex, "Figure 1 must embed vector PDF in LaTeX"
     assert len(rows("Figure_4_Source_Data.tsv")) == 48
+    assert len(rows("Figure_S6_Per_Drug_B1_vs_Dual.tsv")) == 200
     assert len(rows("PAPER_A_V26_NUMERIC_VERIFICATION_AUDIT.tsv")) == 9
+    # v27 checks (A1-A4, B1, C1)
+    assert "PASS*" not in main and "PASS*" not in supplement
+    assert "Fail (" not in main and "Fail (" not in supplement
+    assert "Stars mark" not in main and "Diamonds mark" in " ".join(main.split())
+    assert "Criteria met" in main and "CI spans 0" in main and "CI below 0" in main
+    assert "Criteria not met: P@5 / B1" in " ".join(main.split())
+    assert "Criteria not met: <20% well savings" in " ".join(main.split())
+    assert "Absolute performance (marginal 95% CIs)" in " ".join(main.split())
+    assert "Paired differences (Dual" in " ".join(main.split())
     assert "Its per-drug advantage over B2 and its top-five advantage over gene expression alone remained uncertain." in " ".join(paragraphs)
     assert "had lower per-drug ρ and NDCG@5 than fixed Family A" in " ".join(paragraphs)
     assert "On within-sample ranking, the same matched contrast improved Precision@5" in " ".join(paragraphs)
@@ -224,7 +235,7 @@ def verify_formats(build):
         assert max(values, default=0) <= 5., (path, values)
         overflows[path.stem] = max(values, default=0.)
     return dict(main_pdf_pages=pdf_pages(assets[0]), supplement_pdf_pages=pdf_pages(assets[1]),
-                word_tables=len(word_tables), word_omml_formulas=len(list(a.iter(M + "oMath"))), word_figures=9,
+                word_tables=len(word_tables), word_omml_formulas=len(list(a.iter(M + "oMath"))), word_figures=10,
                 max_overfull_pt=overflows, reference_count=39, canon_to_word_prose_parity=True, canonical_main_and_supplement_tex_parity=True,
                 equal_versioned_aliases=True, sha256={path.name: digest(path) for path in assets})
 

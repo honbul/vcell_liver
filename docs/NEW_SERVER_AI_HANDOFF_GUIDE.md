@@ -17,7 +17,7 @@
 ```text
 이 프로젝트는 honbul/vcell_liver 저장소이며, 기존 컨트롤 서버(daea) 종료 후 새 서버로 이전했습니다.
 먼저 `AGENTS.md`와 `docs/NEW_SERVER_AI_HANDOFF_GUIDE.md`를 읽고 아래를 점검한 뒤 현재 상태를 요약해 주세요:
-1) `git status`, `git log -n 5 --oneline main`, 원격 태그(`paper-a-v26`, `paper-b-v15`) 확인
+1) `git status`, `git log -n 5 --oneline main`, 원격 태그(`paper-a-v27`, `paper-b-v15`) 확인
 2) `ssh g1 "hostname && squeue -u gssong && ls -d /mnt/S1/sdata/workbench/Virtual_Cell/gssong/{paper_a_h1_posthoc,paper_b_h2_posthoc,daea_handoff_backup_20261218}"`로 `g1` 연결 및 스토리지 접근 확인
 3) `g1`의 `daea_handoff_backup_20261218/MANIFEST.json`으로 백업된 기획서/로그 목록 파악
 준비되면 다음 작업을 지시하겠습니다.
@@ -42,12 +42,12 @@ ssh g1 'cd /mnt/S1/sdata/workbench/Virtual_Cell/gssong/daea_handoff_backup_20261
 
 ## 1. 프로젝트 현재 상태 스냅샷 (2026-12-18 기준)
 
-### 1.1 Paper A (`paper_a_h1_anchor/` · 태그 `paper-a-v26`)
+### 1.1 Paper A (`paper_a_h1_anchor/` · 태그 `paper-a-v27`)
 - **주제:** Pan-cancer 참조 코호트(CTRPv2, GDSC2, PRISM20Q2) 및 탐색적 HCC 코호트(LIMORE, LICOB)에서의 5-anchor 기반 약물 반응 적응(`H1-v2`, `E2`, exact R1a audits).
-- **원고 최종본 (`v26`):**
+- **원고 최종본 (`v27`):**
   - 단일 정본 소스: `paper_a_h1_anchor/exports/PaperA_Manuscript_Source.md`
-  - 조판/투고 파일: `PaperA_NatureComms_Typeset_v26.pdf`, `PaperA_Supplementary_Information_v26.pdf`, `PaperA_Manuscript_Submission_v26.docx` (동일 바이트의 무버전 파일 포함), `PaperA_v26_Reproducibility_Package.zip`
-  - 최종 수정 이력: `paper_a_h1_anchor/docs/PaperA_v26_Revision_Disposition_Log.md`
+  - 조판/투고 파일: `PaperA_NatureComms_Typeset_v27.pdf`, `PaperA_Supplementary_Information_v27.pdf`, `PaperA_Manuscript_Submission_v27.docx` (동일 바이트의 무버전 파일 포함), `PaperA_v27_Reproducibility_Package.zip`
+  - 최종 수정 이력: `paper_a_h1_anchor/docs/PaperA_v27_Revision_Disposition_Log.md` (A1–A4 Fig. 3 코드 제거·92웰 범주형 다이아몬드 전환·Table 2/S6 `Design criteria`+`Δρ CI` 분리, B1 Table 1 소그룹 헤더, C1 Supplementary Fig. S6 약물별 B1 vs Dual ρ 산점도 + `Figure_S6_Per_Drug_B1_vs_Dual.tsv` 추가; 숫자·CI·판정 변경 0건)
   - **남은 투고 전 작업:** 저자명·소속·교신저자·저자 기여·이해충돌·펀딩의 `[To be completed prior to submission]` 플레이스홀더 기입(사용자 입력 전까지 임의 작성 금지).
 - **발표 자료 최종본 (`v26`):**
   - **최신 랩미팅 덱 (47슬라이드, 2026-12-17 최종):** `paper_a_h1_anchor/exports/PaperA_v26_LabMeeting_Review4i_EN.pptx` / `.pdf` (변경 로그: `PaperA_v26_LabMeeting_Review4i_Log.md`)
@@ -75,7 +75,7 @@ ssh g1 'cd /mnt/S1/sdata/workbench/Virtual_Cell/gssong/daea_handoff_backup_20261
 | 브랜치 / 태그 | 역할 |
 |---|---|
 | `main` | 공식 통합 브랜치 (`paper_a_h1_anchor/`, `paper_b_h2_multiview/`, `docs/`, `AGENTS.md`, 공통 코드) |
-| `paper-a-v26` (tag) | Paper A v26 원고 투고 패키지 기준 시점 (`paper-a-v23`~`v25` 이력 태그 포함) |
+| `paper-a-v27` (tag) | Paper A v27 원고·그림·표 개선(A1–A4, B1, C1 Fig. S6) 기준 시점 (`paper-a-v23`~`v26` 이력 태그 포함) |
 | `paper-b-v15` (tag) | Paper B v15 원고·SI·그림·스크립트·감사 표 전체 반영 시점 |
 | `research/nextgen-h1-v2`, `research/followup-h1-e2` | Paper A 핵심 실험 (`H1V2_METRICS.tsv`, `E2_METRICS.tsv` 포함) |
 | `research/nextgen-h2-v2`, `research/followup-h2-e1e3`, `research/followup-h2-e4-loso`, `research/followup-h2-e5-upgrade` | Paper B 핵심 실험 (`E3_METRICS.tsv`, `E5_TAU_AND_PARETO_DIAGNOSTIC.tsv` 등 포함) |
