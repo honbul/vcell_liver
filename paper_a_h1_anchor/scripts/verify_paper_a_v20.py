@@ -111,14 +111,14 @@ def verify_formats(build):
     assets = [EXPORT / name for name in ("PaperA_NatureComms_Typeset.pdf", "PaperA_Supplementary_Information.pdf",
                                          "PaperA_Manuscript_Submission.docx")]
     for path in assets:
-        assert digest(path) == digest(path.with_stem(path.stem + "_v27")), path
+        assert digest(path) == digest(path.with_stem(path.stem + "_v28")), path
     for name in ("PaperA_Manuscript_Source.md", "PaperA_NatureComms.tex", "PaperA_Supplementary_Information.tex", "style_docx.py"):
         assert "\u2014" not in (EXPORT / name).read_text(), name
     a, footer, paragraphs = docx(assets[2])
     _, _, original = docx(build / "unstyled.docx")
     # Style operations merge empty header cells. Text and inline math must be byte-identical.
     assert tuple(filter(None, paragraphs)) == tuple(filter(None, original))
-    assert any("v27" in node.text for node in footer.iter(W + "t") if node.text)
+    assert any("v28" in node.text for node in footer.iter(W + "t") if node.text)
     assert all("\u2014" not in p for p in paragraphs)
     # R2 check: Data availability and Code availability are peer unnumbered Heading2 sections in DOCX
     heading_styles = {}
@@ -150,7 +150,7 @@ def verify_formats(build):
     for title in ("S5", "S8", "S9", "S10", "S11", "S12", "S13", "S14"):
         assert title in supplement
     supp_compact = re.sub(r"\s+", "", supplement)
-    assert "RNA_Gene_Axis_14421_LICOB.tsv" in supp_compact and "PAPER_A_V27_ARTIFACT_PROVENANCE.tsv" in supp_compact
+    assert "RNA_Gene_Axis_14421_LICOB.tsv" in supp_compact and "PAPER_A_V28_ARTIFACT_PROVENANCE.tsv" in supp_compact
     assert "PAPER_A_V26_NUMERIC_VERIFICATION_AUDIT.tsv" in supp_compact
     assert "Figure_S6_Per_Drug_B1_vs_Dual.tsv" in supp_compact and "Supplementary Fig. S6" in " ".join(supplement.split())
     for commit in ("fa64b59", "37d4f29", "6f6d843", "1912b5d"):
@@ -160,7 +160,7 @@ def verify_formats(build):
         assert "0.4729" in text and "0.0540" in text and len(re.findall(r"\[To be completed prior to submission\]", text)) >= 4
         assert "viability measurements from two-dimensional cell cultures" in text
     assert "G1 execution copy" not in main and "v20_priority{" not in main and "Kuenzi" not in main
-    assert "[6,7,38]" in " ".join(main.split()) and "[39]" in " ".join(main.split())
+    assert "[6,7,46]" in " ".join(main.split()) and "[47]" in " ".join(main.split())
     # v25 checks (R01-R14)
     main_tex = (EXPORT / "PaperA_NatureComms.tex").read_text()
     assert "fig1_study_design.pdf" in main_tex, "Figure 1 must embed vector PDF in LaTeX"
@@ -210,22 +210,37 @@ def verify_formats(build):
     assert "Anchor budgets, tissue consistency, and modeling choices" in word_flat
     assert "bringing the within-cohort total to 6 of 12" in word_flat
     assert "E2 criteria" not in supplement
+    # v28 checks (P0-1..P0-5, P1-1..P1-3, P2-1: direct prior work & neutral S1)
+    main_norm = " ".join(main.split())
+    supp_norm = " ".join(supplement.split())
+    for tok in ("MinDrug", "Abdel-Rehim", "ScreenDL/ScreenAhead", "ScreenShot", "PPC", "CellHit"):
+        assert tok in main_norm and tok in supp_norm, f"Missing prior work {tok}"
+    assert "Direct comparison with prior studies is limited" not in main_norm
+    assert "Contrast with Present Study" not in supp_norm and "Relationship to Present Evaluation" in supp_norm
+    assert "1654 (2025)" in main_norm and "W143" in main_norm
+    assert "NeurIPS 2026" in main_norm
     references = main.split("References", 1)[1]
-    assert [int(v) for v in re.findall(r"^\s*(\d+)\.\s+", references, re.M)] == list(range(1, 40))
-    # R1 check: every reference 1..39 is cited in canonical markdown body/supplement
+    assert [int(v) for v in re.findall(r"^\s*(\d+)\.\s+", references, re.M)] == list(range(1, 48))
+    # R1 & v28 check: every reference 1..47 is cited in strict sequential first-appearance order
     canon = (EXPORT / "PaperA_Manuscript_Source.md").read_text()
     pre_r, rest_r = canon.split("\n# References\n", 1)
     _, post_r = rest_r.split("\n# Supplementary Information\n", 1)
     cited = set()
-    for m in re.finditer(r"\[(\d+(?:[\s,–\-]+\d+)*)\]", pre_r + "\n" + post_r):
+    first_order = []
+    for m in re.finditer(r"\[(\d+(?:[\s,–\-]+\d+)*)\]", pre_r):
         for part in m.group(1).split(","):
             part = part.strip()
             if "–" in part or "-" in part:
                 lo_c, hi_c = re.split(r"[–\-]", part)
-                cited.update(range(int(lo_c), int(hi_c) + 1))
+                ns = list(range(int(lo_c), int(hi_c) + 1))
             else:
-                cited.add(int(part))
-    assert set(range(1, 40)) <= cited, set(range(1, 40)) - cited
+                ns = [int(part)]
+            for n in ns:
+                cited.add(n)
+                if n not in first_order:
+                    first_order.append(n)
+    assert set(range(1, 48)) <= cited, set(range(1, 48)) - cited
+    assert first_order == list(range(1, 48)), first_order
     logs = [build / f"{name}.pass3.log" for name in ("PaperA_NatureComms", "PaperA_Supplementary_Information")]
     overflows = {}
     for path in logs:
@@ -236,7 +251,7 @@ def verify_formats(build):
         overflows[path.stem] = max(values, default=0.)
     return dict(main_pdf_pages=pdf_pages(assets[0]), supplement_pdf_pages=pdf_pages(assets[1]),
                 word_tables=len(word_tables), word_omml_formulas=len(list(a.iter(M + "oMath"))), word_figures=10,
-                max_overfull_pt=overflows, reference_count=39, canon_to_word_prose_parity=True, canonical_main_and_supplement_tex_parity=True,
+                max_overfull_pt=overflows, reference_count=47, canon_to_word_prose_parity=True, canonical_main_and_supplement_tex_parity=True,
                 equal_versioned_aliases=True, sha256={path.name: digest(path) for path in assets})
 
 

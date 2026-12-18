@@ -5,7 +5,7 @@
 Read [`docs/NEW_SERVER_AI_HANDOFF_GUIDE.md`](docs/NEW_SERVER_AI_HANDOFF_GUIDE.md) first before taking any action.
 
 - **Current published state (2026-12-18):**
-  - **Paper A (`paper_a_h1_anchor/`, tag `paper-a-v27`):** Manuscript `v27` (`PaperA_Manuscript_Source.md` canonical source) and presentation deck `PaperA_v26_LabMeeting_Review4i_EN.pptx` (47 slides). Zero-refit rule: do not refit models, alter reported numbers/CIs, reorder the 39 sequential references, or auto-fill `[To be completed prior to submission]` placeholders without explicit user instruction.
+  - **Paper A (`paper_a_h1_anchor/`, tag `paper-a-v28`):** Manuscript `v28` (`PaperA_Manuscript_Source.md` canonical source) and presentation deck `PaperA_v26_LabMeeting_Review4i_EN.pptx` (47 slides). Zero-refit rule: do not refit models, alter reported numbers/CIs, reorder the 47 sequential references, or auto-fill `[To be completed prior to submission]` placeholders without explicit user instruction.
   - **Paper B (`paper_b_h2_multiview/`, tag `paper-b-v15`):** Manuscript `v15`, SI, figures, scripts, and post-hoc audit tables. Preserve registered `E5` GO (991-lineage & 980-family), `E3` NO-GO, and `H3-v2` closing audit NO-GO within the frozen boundary-1 search budget.
 - **2-tier workflow (Control Server ↔ `g1` Cluster):**
   - Edit source/code/PPTX locally and push clean commits to `honbul/vcell_liver` (public repo).

@@ -89,6 +89,8 @@ def widths(tag, heading, count):
     if count == 6:
         if tag == "Table 2":
             return [.225, .105, .185, .185, .195, .105]
+        if tag == "Supplementary Table S1":
+            return [.155, .165, .145, .185, .160, .190]
         if tag == "Supplementary Table S14":
             return [.16, .14, .16, .18, .18, .18]
         return [.27] + [.146] * 5
@@ -108,7 +110,7 @@ def table_markup(lines, tag, main):
     n = len(headers)
     portions = widths(tag, headers[0], n)
     assert abs(sum(portions) - 1.) < 1e-8
-    colspec = "".join((r">{\raggedright\arraybackslash}p" if c == 0 or tag.startswith("Supplementary Table S1 ") or n == 3
+    colspec = "".join((r">{\raggedright\arraybackslash}p" if c == 0 or tag == "Supplementary Table S1" or tag.startswith("Supplementary Table S1 ") or n == 3
                        else r">{\centering\arraybackslash}p") +
                       "{\\dimexpr" + f"{fraction:.6f}\\textwidth-2\\tabcolsep\\relax" + "}"
                       for c, fraction in enumerate(portions))
@@ -128,8 +130,8 @@ def table_markup(lines, tag, main):
     text_cell = lambda s: rendered[named[s]] if s else ""
 
     header = contents_line([r"\textbf{" + text_cell(s) + "}" for s in headers])
-    sized = r"\fontsize{7.0}{8.65}\selectfont" if main else (r"\fontsize{7.1}{8.5}\selectfont" if tag == "Supplementary Table S14" else r"\fontsize{7.35}{9.1}\selectfont")
-    stretch = "1.10" if tag == "Supplementary Table S14" else "1.22"
+    sized = r"\fontsize{7.0}{8.65}\selectfont" if main else (r"\fontsize{7.0}{8.4}\selectfont" if tag in ("Supplementary Table S1", "Supplementary Table S14") else r"\fontsize{7.35}{9.1}\selectfont")
+    stretch = "1.12" if tag in ("Supplementary Table S1", "Supplementary Table S14") else "1.22"
     style = [r"\begingroup", sized, r"\setlength{\tabcolsep}{2.5pt}", rf"\renewcommand{{\arraystretch}}{{{stretch}}}"]
     if main:
         style += [r"\begin{tabular}{" + colspec + "}", r"\toprule", header, r"\midrule"]
@@ -245,6 +247,9 @@ def body(source, supplementary):
             continue
         if line.startswith("#") and not supplementary:
             line = re.sub(r"^(#+) (?:\d+\.)+\d*\s*", r"\1 ", line)
+        if line == "# Results" and not supplementary:
+            push()
+            blocks.append(r"\Needspace{6\baselineskip}")
         if line.startswith("# ") and line == "# References":
             push()
             blocks.append(r"\FloatBarrier\newpage\footnotesize")
@@ -268,7 +273,7 @@ def preamble(path, marker, title, initial, supplementary=False):
     updated = re.sub(r"Functional anchor measurements augment transcriptomic drug response prediction in retrospective cancer screens|"
                      r"Five functional anchors improve per-drug sensitivity ranking in retrospective in vitro cancer screens",
                      title, original)
-    updated = updated.replace("v19", "v27").replace("v20", "v27").replace("v21", "v27").replace("v22", "v27").replace("v23", "v27").replace("v24", "v27").replace("v25", "v27").replace("v26", "v27")
+    updated = updated.replace("v19", "v28").replace("v20", "v28").replace("v21", "v28").replace("v22", "v28").replace("v23", "v28").replace("v24", "v28").replace("v25", "v28").replace("v26", "v28").replace("v27", "v28")
     updated = updated.replace("Figures S1--S4, and Tables S1--S10", "Figures S1--S6, and Tables S1--S14")
     updated = updated.replace("Figures S1--S5, and Tables S1--S13", "Figures S1--S6, and Tables S1--S14")
     updated = updated.replace("Figures S1--S5, and Tables S1--S14", "Figures S1--S6, and Tables S1--S14")
