@@ -1,0 +1,623 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[top=18mm,bottom=18mm,left=15mm,right=15mm,headheight=19pt]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage[font={footnotesize,sf},labelfont={bf,sf},labelsep=space,justification=raggedright,singlelinecheck=false]{caption}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ncnavy}{HTML}{1B365D}
+\definecolor{ncteal}{HTML}{008075}
+\definecolor{ncslate}{HTML}{475569}
+\definecolor{ncrule}{HTML}{CBD5E1}
+\definecolor{ncrow}{HTML}{F8FAFC}
+\definecolor{ncblue}{HTML}{EFF6FF}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcolumntype{Z}{>{\raggedright\arraybackslash}X}
+
+\titleformat{\section}{\normalfont\fontsize{11}{13}\bfseries\sffamily\color{ncnavy}}{}{0pt}{}[\vspace{1.5pt}{\color{ncrule}\titlerule[0.6pt]}]
+\titlespacing*{\section}{0pt}{10pt}{5pt}
+\titleformat{\subsection}{\normalfont\fontsize{9.5}{11.5}\bfseries\sffamily\color{ncteal}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{7pt}{2.5pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\fontsize{7.5}{9}\selectfont\color{ncslate}\textbf{SUPPLEMENTARY INFORMATION}}
+\fancyhead[R]{\fontsize{7.5}{9}\selectfont\color{ncslate}Potency vs.\ Personalization in Perturbation-Assisted DRP}
+\fancyfoot[L]{\fontsize{7.5}{9}\selectfont\color{ncslate}\textit{Supplementary Methods, Figures S1 to S3, and Tables S1 to S10 (v15)}}
+\fancyfoot[R]{\fontsize{7.5}{9}\selectfont\color{ncnavy}\textbf{S\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ncrule}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\setlength{\parskip}{2.4pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.14}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+
+\begin{document}
+
+{\fontsize{13.5}{16.5}\selectfont\bfseries\color{ncnavy}Supplementary Information}\\[3pt]
+{\fontsize{11.5}{14.5}\selectfont\bfseries Separating potency from personalization in\\perturbation-assisted cancer drug-response prediction}\\[3pt]
+{\fontsize{8.5}{11}\selectfont\color{ncslate}Author List Placeholder$^{1,\ast}$ \quad|\quad Pre-submission Supplementary Information v15 (November 2026)}
+\vspace{4pt}
+{\color{ncteal}\hrule height 1.2pt}
+\vspace{5pt}
+
+\fontsize{8.55}{10.9}\selectfont
+
+\section{Supplementary Methods}
+
+\subsection{S1. Response harmonization, RNA preprocessing, and LICOB 65-to-38 donor-mapping}
+
+All three internal pharmacogenomic training screens (\texttt{CTRPv2\_native\_AUC}, \texttt{GDSC2\_native\_AUC}, and \texttt{PRISM20Q2\_native\_AUC}) report viability areas under the dose-response curve where lower values correspond to greater drug sensitivity. Native outcomes were oriented by negation ($y = -\text{AUC}$) without cross-screen rescaling prior to model-specific preprocessing, avoiding $\text{IC}_{50}$ dose-boundary extrapolation/censoring and growth-rate normalized endpoints (such as growth-rate inhibition area over the curve, $\text{GR}_{\text{AOC}}$) whose doubling-time metadata were absent from LIMORE and LICOB. External datasets preserved native endpoint definitions directed so higher values represent higher sensitivity: native Activity Area for \textbf{LIMORE}, median $-\text{AUC}$ per $(\text{cell}, \text{exact-parent})$ pair for \textbf{GDSC1}, and donor-averaged $-\text{S6 AUC}$ for \textbf{LICOB}. Basal gene expression used 14,421 shared protein-coding genes from CCLE/DepMap 25Q3 bulk RNA sequencing intersecting LIMORE and LICOB (no external missing gene imputation required); each sample's expression vector was single-sample rank-normalized to $r_{ig} = (\operatorname{rank}(x_{ig}) - 0.5)/G - 0.5$ across the aligned $G = 14{,}421$ gene axis, then standardized per gene strictly on training cells (training SD floored at 0.05, z-scores clipped to $[-8, 8]$).
+
+For \textbf{LICOB}, the published biobank (Ji et al., \textit{Sci.\ Transl.\ Med.} 15, eadg3358, 2023) contains 65 primary liver cancer organoid lines spanning hepatocellular carcinoma (HCC), intrahepatic cholangiocarcinoma, combined HCC and CCA, and hepatoblastoma across pediatric and adult patients. Filtering strictly to HCC organoids from donors with confirmed adult age (internal filter \texttt{adult\_age\_confirmed = True}) with matched RNA sequencing and complete \texttt{S6.\ AUC} screening across 76 stereochemistry-resolved compounds yielded 43 adult HCC organoid models (3,268 raw model and drug rows). Models generated predictions on each of the 43 organoid RNA profiles independently; for four multi-specimen donors (\texttt{HCCO27/28}, \texttt{HCCO29/30}, \texttt{HCCO31/32/33}, and \texttt{HCCO34/35}), observed responses and model predictions were averaged per $(\text{donor\_id}, \text{compound\_id})$ (restoring constant per-drug offsets identically across specimens), yielding \textbf{38 unique adult HCC donors} ($38 \times 76 = 2{,}888$ rows). Further restricting to exact parents absent from internal training screens with fully resolved stereochemistry (\texttt{in\_source = False}, \texttt{remaining\_unspecified\_stereo = 0}) defined the post-hoc \textbf{LICOB18} drug subset (18 compounds $\times$ the same 38 donors $= 684$ rows).
+
+\subsection{S2. LINCS L1000 Level 5 input units, pathway footprints, and second-stage MODZ aggregation}
+
+Perturbation signatures were extracted from CLUE LINCS2020 Level 5 (\texttt{level5\_beta\_trt\_cp\_n720216x12328.gctx}, \texttt{pert\_type == "trt\_cp"}), where each unique \texttt{sig\_id} column is already a Level 5 replicate-collapsed consensus signature ($\text{nsample} \ge 1$; uniqueness asserted via \texttt{sig\_id.is\_unique}). From each signature we extracted the 978-landmark genes plus 44 L2-column-normalized pathway footprints computed over landmark + best-inferred (BING) genes: all 14 PROGENy pathways (Schubert et al., \textit{Nat.\ Commun.} 9, 20, 2018) and the 30 MSigDB v2026.1.Hs Hallmarks (Liberzon et al., \textit{Cell Syst.} 1, 417 to 425, 2015) with highest BING gene coverage (minimum $\ge 5$ genes per footprint; nonfinite landmarks rejected). Eligible reference lines excluded liver lineages, blank/unknown lineages, and any LIMORE-protected Cellosaurus IDs or aliases to avoid using liver-derived perturbation signatures in the HCC transfer analyses. Signatures were filtered to $0.5$ to $20~\mu\text{M}$ and $24~\text{h}$ for the primary \texttt{modz24} recipe (the same general pipeline also supports $6/24~\text{h}$ in candidate recipe \texttt{modz624}).
+
+Because multiple distinct Level 5 \texttt{sig\_id} instances (across plates, bead batches, or projects) frequently share the same (compound, \texttt{cell\_iname}, \texttt{time\_h}, \texttt{dose\_um}) context, we performed second-stage moderated z-score (MODZ) consensus aggregation per context: for $m = 1$ instance, $w_1 = 1$; for $m \ge 2$ instances, we ranked each instance's 978-landmark genes, formed unit-norm centered rank vectors $u_a$, computed pairwise Spearman correlations $\rho_{ab} = u_a^\top u_b$, clipped to $\tilde{C}_{ab} = \max(\rho_{ab}, 0.01)$ with $\tilde{C}_{aa} = 0$, and normalized the row-sum weight vector
+\[
+w_a = \frac{\sum_{b \ne a} \max(\rho_{ab}, 0.01)}{\sum_{k=1}^{m}\sum_{b \ne k} \max(\rho_{kb}, 0.01)}, \qquad \sum_{a=1}^{m} w_a = 1,
+\]
+applying $w$ linearly to both the 978 landmarks and 44 pathway footprints. Context vectors were then averaged equally across doses within $(\text{compound}, \text{cell}, 24~\text{h})$ (trivial single-element time axis for \texttt{modz24}) and averaged equally across reference cell lines so heavily profiled lines could not dominate. In the double-cold evaluation (archived code \texttt{E3}), LINCS MODZ profiles were recomputed per fold strictly excluding query-family reference lines (\texttt{REF\_EXCLUDED}, 116 active non-liver lines; 4 unresolved aliases excluded; 699 observed drugs).
+
+\subsection{S3. Product-kernel formulation, drug intercepts, hierarchical MTK solver, and selection timeline}
+
+Given training observations $\Omega = \{(c_i, d_i, s_i, y_i)\}_{i=1}^N$, the enriched cell kernel is fit strictly on training cells as
+\[
+K_{\text{cell}} = 0.7\,K_{\text{RNA}} + 0.2\,K_{\text{pathway}} + 0.1\,K_{\text{aux}}, \qquad K_{\text{RNA}}(x, x') = \tfrac{1}{2}\!\left(L(x, x') + \exp\!\left(-\tfrac{L(x,x) + L(x',x') - 2L(x,x')}{2}\right)\right),
+\]
+where $L(x,x') = x^\top x' / (G\nu)$ with training mean self-dot $\nu$, $K_{\text{pathway}}$ is the normalized dot kernel on L2-normalized pathway/TF gene sets ($\ge 10$ gene support), and $K_{\text{aux}}$ is the normalized dot kernel on fit-only Ridge ($\alpha = 1000$) auxiliary DepMap Chronos/genomic proxies predicted strictly from training RNA. For \texttt{Pooled-Tuned} (\texttt{H2v2}) and hierarchical kernels (\texttt{E5}), the base drug kernel uses an unnormalized weighted sum (\texttt{normalization == "sum"}):
+\[
+K_{\text{drug}}^{\text{base}}(d, d') = 0.1 + 0.175\,K_{\text{tani}}(d, d') + 0.400\,K_{\text{target}}(d, d') + 0.025\,K_{\text{phys}}(d, d') + 0.700\,\mathbf{1}_{d=d'},
+\]
+combining 2,048-bit ECFP4 Tanimoto similarity, curated target cosine overlap, standardized physicochemical RBF similarity, and exact-compound identity regularization (diagonal entry $1.40$ on identical training compounds), blended with cosine/RBF similarity over standardized 978-landmark LINCS 24 h signatures when LINCS is observed (weight mask $m = 0.60$ in \texttt{Pooled-Tuned}/\texttt{Hier-MTK}; $0.15$ in \texttt{Pooled-Base}). Residual predictions for LINCS-unobserved query compounds use the \texttt{ChemTarget} fallback; intercept handling follows the model and protocol-specific rules described below. The exact-compound identity term contributes to the diagonal of the training drug Gram matrix and is zero for scaffold-cold query and training drug pairs ($\mathbf{1}_{d_{\text{query}} = d_{\text{train}}} \equiv 0$), preventing test-drug identity leakage.
+
+For scaffold-cold query drugs unobserved in training, drug-potency intercepts $\hat{\mu}_d$ are estimated strictly from training drug means $y_{\text{train}}$ using either kernel ridge regression or power-4 top $k$ similarity neighbor averaging (falling back to $\bar{y}$ if zero weight):
+\[
+\hat{\mu}_d^{\text{KRR}} = \bar{y} + K_{q,\text{tr}}\bigl(K_{\text{tr}} + \eta I\bigr)^{-1}(y_{\text{train}} - \bar{y}), \qquad
+\hat{\mu}_d^{\text{nbr}} = \frac{\sum_{j \in \mathcal{N}_k(d)} s_{dj}^4\,y_j}{\sum_{j \in \mathcal{N}_k(d)} s_{dj}^4}.
+\]
+Specifically, \texttt{ChemTarget+\allowbreak Int} (\texttt{Cchem\_int}) selects a chemistry and target rule over 9 inner candidates (extended identically to CrossScreen holdouts using strictly each fold's two training screens, with LOSO-selected intercepts for the primary analysis and pooled-CV-selected intercepts [archived \texttt{Cchem\_int\_pooled}] for the sensitivity analysis); \texttt{Pooled-Tuned} (\texttt{H2v2}) fits a regularized LINCS+chemistry neighbor intercept; \texttt{Hier-MTK (Shared)} (\texttt{P3B\_Shared}) pairs the shared cross-screen kernel $f_{\text{shared}}$ ($\tau f_s = 0$) with a pooled-CV-selected intercept (16 candidates; externally unshrunk \texttt{convex\_\allowbreak blend/\allowbreak 0.75} with $\alpha = 0.75, \gamma = 1.0$, blending \texttt{chem\_\allowbreak target\_\allowbreak neighbors/\allowbreak 5} and \texttt{lincs\_\allowbreak neighbors/\allowbreak 5}); and selected \texttt{Hier-MTK} (\texttt{H2\_v3\_Combined}) pairs the same hierarchical kernel with a LOSO-selected intercept (18 candidates; externally \texttt{screen\_\allowbreak median\_\allowbreak centered\_\allowbreak shrinkage}). Under \texttt{screen\_\allowbreak median\_\allowbreak centered\_\allowbreak shrinkage}, each training screen's drug means are centered by its median potency $m_s$, averaged across training screens, predicted separately from the inner-selected chemistry ($\hat{c}_d$; \texttt{chem\_\allowbreak target\_\allowbreak neighbors/\allowbreak 20} externally) and LINCS ($\hat{\ell}_d$; \texttt{lincs\_\allowbreak neighbors/\allowbreak 5} externally) rules, blended equally ($\alpha = 0.5$), shrunk by $\gamma = 0.5$, and shifted back by the median of screen medians $\bar{m}$: $\hat{\mu}_d = \bar{m} + 0.5\,[0.5\,\hat{c}_d + 0.5\,\hat{\ell}_d]$. On LINCS-unobserved query compounds, the LINCS branch falls back to Tanimoto-only \texttt{chem\_\allowbreak top5} before blending and $\gamma = 0.5$ shrinkage; on GDSC1's 18 unobserved scaffolds, this preserves positive drug-mean rank correlation ($\rho = +0.1517$ vs.\ $+0.1950$ for \texttt{ChemTarget+Int}) while yielding 5.6-fold lower predicted drug-mean variance ($0.000245$ vs.\ $0.001374$; intercept variance share $24.0\%$ vs.\ $63.9\%$) against identical \texttt{ChemTarget} residual variance ($0.000777$).
+
+In \texttt{Hier-MTK} (\texttt{P3B\_HierarchicalMTK}), the multitask kernel multiplies $K_{\text{cell}} \otimes K_{\text{drug}}$ by the screen task Gram matrix $T = \mathbf{1}\mathbf{1}^\top + \tau I$ ($T_{s,s'} = 1 + \tau\,\mathbf{1}_{s=s'}$), with $\tau$ selected from $\{0, 0.25, 0.5, 1, 2, 4\}$. For $S \ge 2$ training screens, its eigenvalues are $\tau$ (with multiplicity $S - 1$) and $S + \tau$. The matrix is positive-semidefinite for all evaluated values of $\tau$ (rank~1 with nonzero eigenvalue $S \ge 2$ at $\tau = 0$) and positive definite when $\tau > 0$ (minimum eigenvalue $\tau \in \{2, 4\}$ across all selected hierarchical roles). Masked weighted kernel ridge regression minimizes
+\[
+\min_{f \in \mathcal{H}} \sum_{i \in \Omega} w_i \left(y_i - \hat{\mu}_{d_i} - f(c_i, d_i, s_i)\right)^2 + \lambda \|f\|_{\mathcal{H}}^2
+\]
+with uniform per-drug assay-balanced weights (\texttt{P3B}) or equal-screen mass weights (\texttt{P3C}). Systems with $\tau > 0$ are solved via restricted spectral block-Jacobi preconditioned conjugate gradients (\texttt{BlockSpectral}, relative residual tolerance $5 \times 10^{-5}$, max 550 steps, with \texttt{float64} diagonal-Jacobi PCG fallback), while single-task / $\tau = 0$ systems use shared shifted-Lanczos tridiagonal LDL (relative residual $5 \times 10^{-5}$, max 1,400 steps, \texttt{float64} PCG recovery up to 4,200 steps). Writing dual coefficients $\alpha_{s'c'd'}$ per training screen $s' \in \mathcal{S}_{\text{train}}$, defining the unscaled shared and screen-specific dual basis projections
+\[
+f_{\text{shared}}(c,d) = \sum_{s' \in \mathcal{S}_{\text{train}}}\sum_{(c',d')} \alpha_{s'c'd'} K_{\text{cell}}(c,c') K_{\text{drug}}(d,d'), \qquad
+f_s(c,d) = \sum_{(c',d')} \alpha_{sc'd'} K_{\text{cell}}(c,c') K_{\text{drug}}(d,d'),
+\]
+gives the exact representer prediction $\hat{y}(c, d, s) = \hat{\mu}_d + f_{\text{shared}}(c, d) + \mathbf{1}_{s \in \mathcal{S}_{\text{train}}}\,\tau f_s(c, d)$, activating $+\tau f_s$ strictly on known internal DRP screens and setting $\tau f_s = 0$ on CrossScreen holdouts and all external cohorts.
+
+\textbf{Scoping-to-lock timeline, inner-selection, and follow-up validation protocols:} During early project scoping, GDSC1, LIMORE, and LICOB were examined for compound/cell identifier alignment, endpoint scaling, and exploratory baseline correlations. Subsequently, all hierarchical (\texttt{E5}) kernel and intercept selections ran exclusively on internal cross-validation without accessing external response scores (\texttt{external\_cohort\_access} $= 0$ verified by selection receipt), minimizing absolute pooled/LOSO minimax regret (tie tolerance $0.001$, preferring larger $\lambda$): \texttt{Minimax-Base} (\texttt{P1\_Minimax}) searched only nonhierarchical \texttt{Base} kernels, whereas \texttt{Hier-MTK} (\texttt{H2\_v3\_Combined}) searched the three structured families (\texttt{P3A}/\texttt{P3B}/\texttt{P3C}; selected \texttt{P3B}) paired with LOSO-selected shrunk intercepts. After locking, external panels were scored in a single-pass and are reported strictly as retrospective cross-platform evaluations. Two follow-up kernel verification studies were executed without opening outer outcomes prior to lock (\texttt{outer\_query\_outcomes\_loaded} $= 0$): (1) \textbf{Double-cold \texttt{Hier-MTK} (\texttt{EXP01}):} evaluated on the exact 980-family $\times$ scaffold \texttt{REF\_EXCLUDED} support (699 LINCS-observed drugs, 139,353 rows; exact 0.0 replay on archived \texttt{E3}) under both nested inner selection (\texttt{E3\_Nested\_Hier-MTK}, comparing archived \texttt{v1\_base}/\texttt{v2\_base}, $\tau$, $\lambda$, and intercept rules strictly on inner double-cold splits) and fixed-hyperparameter transfer (\texttt{E3\_Fixed\_Hier-MTK}, using $\lambda = 2$, $\tau = 4$, and \texttt{screen\_median\_centered\_shrinkage}), paired with matched hierarchical \texttt{Avail-Mask} and \texttt{Perm-LINCS} controls and exact frozen \texttt{ChemTarget} reuse on unobserved rows (max solver residual $4.92 \times 10^{-5}$; \textbf{Supplementary Table~S8}); and (2) \textbf{CrossScreen \texttt{ChemTarget+Int} and screen-unexposed \texttt{v1\_base} (\texttt{EXP03}):} fitted strictly on each of the three CrossScreen holdouts using only that fold's two training screens without held-screen base exposure (max solver residual $3.62 \times 10^{-5}$; exact 0.0 replay on \texttt{C1} forwards; \textbf{Supplementary Table~S3}, Part~B).
+
+\textbf{Prespecified advancement criteria:} (a) \emph{Double-cold (\texttt{GO\_DOUBLE\_COLD}):} evaluated on macro \texttt{REF\_EXCLUDED} LINCS-observed common-support drugs (699 parents across all 9 eligible screen folds) against five simultaneous criteria; complete rules, observed gate values across all four \texttt{Hier-MTK} configurations (and \texttt{Pooled-Tuned} first gate failure), and code provenance are tabulated in \textbf{Supplementary Table~S8}, Part~B. (b) \emph{Multi-endpoint hierarchical upgrade (\texttt{E5}, \texttt{GO\_V3\_PARETO\_UPGRADE} in \texttt{followup\_\allowbreak h2\_\allowbreak e5/\allowbreak score.py}):} Track~1 CrossScreen ($\Delta\rho$ 95\% CI lower $> 0$ vs.\ \texttt{Pooled-CV} [or $\ge -0.003$ with NDCG@5 CI lower $> 0$], and $\Delta\rho$ CI lower $\ge -0.005$ vs.\ \texttt{LOSO-Pooled}), Track~2 internal DRP ($\Delta\rho$ CI lower $> 0$ vs.\ \texttt{ChemTarget}, \texttt{Avail-Mask}, and \texttt{Perm-LINCS}; $\Delta\rho \ge -0.010$ and $\Delta$NDCG@5 $\ge -0.015$ vs.\ \texttt{Pooled-Tuned}), and Track~3 External (GDSC1 $\Delta$NDCG@5 $\ge +0.050$ vs.\ \texttt{Pooled-Tuned}, GDSC1 $\Delta\rho > 0$ vs.\ \texttt{LOSO-Pooled} and CI lower $\ge -0.008$ vs.\ \texttt{Pooled-Tuned}, and LIMORE $\Delta\rho > +0.015$ vs.\ \texttt{Pooled-Tuned}). (c) \emph{Nonlinear benchmark (\texttt{H3v2}, \texttt{GO\_MODEL} in \texttt{h3v2/\allowbreak score.py}):} beating the pooled kernel baseline on at least one Drug-Cold axis ($\Delta\rho \ge +0.010$, $\Delta\text{interaction }\rho \ge +0.020$, or $\Delta$NDCG@5 $\ge +0.015$, with 95\% CI lower $> 0$) while protecting the other two Drug-Cold axes (CI lower $\ge -0.005$), improving $\ge 2/3$ screens, and protecting all three GDSC1 axes (CI lower $\ge -0.005$).
+
+\subsection{S4. Nonlinear recipes (\texttt{H3v2}), exact evaluators, counterfactual repair, and bootstrap specifications}
+
+\textbf{Nonlinear modeling recipes and counterfactual \texttt{parts=True} repair:} Five missing-aware multi-view modeling strategies were benchmarked on matched splits and features to span tabular gradient boosting, conditional feature modulation, cross-view attention, edge-aware molecular graph message-passing, and kernel-residual hybridization: (1) \texttt{GBDT} (LightGBM 4.6.0 L2/Huber regression + LambdaRank); (2) \texttt{FiLM} (residual LayerNorm and GELU FiLM blocks modulating cell + pair features by multi-view drug embeddings); (3) \texttt{Attention} (multi-head per-drug self-attention with missing-LINCS key-padding mask followed by cross-attention over pathway/TF module tokens); (4) \texttt{GNN} (a native PyTorch implementation operating on RDKit atom [42D] and bond [15D] graphs (internal class \texttt{MoleculeNet}), searching 3 to 5 message-passing layers across \texttt{GINE} [Hu et al., ICLR 2020], \texttt{GATv2} [Brody et al., ICLR 2022], and \texttt{AttentiveFP} [Xiong et al., \textit{J.\ Med.\ Chem.} 2020] with attention readout); and (5) \texttt{Hybrid} (kernel-residual neural/tree hybrid). Neural recipes trained in \texttt{bfloat16} with AdamW, 8\% linear warmup + cosine decay, observed only tiled cell$\times$drug block batches, and composite SmoothL1 ($\beta = 0.45$) + per-drug Pearson + cell-level ListNet (temperature 0.25) loss. Across all five recipes, we evaluated 1,357 configurations in 4,071 inner-subfold trials through the final search stage. Final selected models were evaluated using three seeds (11711, 11729, and 11743). In follow-up verification \texttt{EXP04}, \texttt{component\_targets} was repaired to return $(c, d, \text{resid})$ with an explicit drug-effect head $\beta$ so that $\hat{y}_{\text{centered}} = \alpha + \beta + p$ (reducing synthetic reconstruction error from $1.228571$ to $1.19 \times 10^{-7}$ and worst real training-mask error across 8 masks to $9.61 \times 10^{-7}$, with bit-identical non-parts initialization, predictions, loss, and gradients); all 213 affected inner trials (132 Tier-1 and 81 Tier-2) plus 12 final fits (four affected selected arms $\times$ three seeds) were retrained (\textbf{Supplementary Table~S7}).
+
+\textbf{Native-evaluator:} Within-sample NDCG@5 computes linear min-max gains $g_{cd} = (y_{cd} - \min y_c)/(\max y_c - \min y_c)$ on observed-drug masks (eligible iff $\ge 5$ finite drugs and range $> 10^{-12}$), sorted stably in descending order of $\hat{y}_{cd}$ with discount $1/\log_2(j+1)$ ($j = 1..5$) divided by ideal top-5 DCG. Precision@5 computes $|\operatorname{Top5}(\hat{y}_c) \cap \operatorname{Top5}(y_c)| / 5$ on the same eligible cell and drug masks ($\ge 5$ finite drugs, range $> 10^{-12}$), where both $\operatorname{Top5}(y_c)$ and $\operatorname{Top5}(\hat{y}_c)$ use stable descending sorting (\texttt{mergesort}, breaking exact ties by canonical sorted compound-ID order). Per-drug Spearman $\rho$ requires $\ge 5$ finite cells and truth range $> 10^{-12}$; for centered rank vectors $y_c, p_c$ over finite cells, constant/nonvarying predictions satisfying $\|y_c\|_2 \cdot \|p_c\|_2 \le 10^{-12}$ are assigned 0.0 by convention. Doubly centered interaction $\rho$ applies at most 250 iterations of unweighted alternating row mean and column mean subtraction on observed entries, with $\max |\Delta\text{drug-mean}| < 10^{-10}$ as the stopping criterion, independently to truth and prediction matrices per $(\text{screen}, \text{fold})$ block before per-drug Spearman averaging over centered residual rank vectors. For internal DRP, macro scores average equally across eligible units (drugs for correlation metrics; cells for ranking metrics) within each $(\text{screen}, \text{fold})$, equally across 3 folds within each screen, and equally (1/3) across the 3 screens (\textbf{Supplementary Table~S3}, Part~C).
+
+\textbf{Separate Held/core68 evaluator and native rescoring (\texttt{EXP02}):} We retained the initial 68-drug held-screen benchmark split (45,428 rows, 36 observed parents) to compare nonlinear recipes directly with each split's archived, fold-refitted H2 baseline without modifying the frozen split. The Held/core68 evaluator aggregates observations to $\text{lineage} \times \text{parent}$ pairs, computes NDCG@5 using linear rank gains $(\text{rank}-1)/(n-1)$ with tie-aware expected gain, computes Precision@5 as the inner product of fractional tie-aware top $k$ ($k = \min(n, 5)$) membership indicators between observed and predicted ranks divided by $k$, and computes pooled orthogonal-residual Spearman $\rho$. In follow-up verification \texttt{EXP02}, all 45,428 identical frozen Held/core68 predictions were additionally rescored under the native evaluator with 2,000 Exponential(1) Bayesian cluster-bootstrap draws across transitive scaffolds (drug metrics) and 991 lineages / 980 families (sample metrics), both with and without the 668 (1.47\%) 980-family crossing rows and under the $10^{-9}$ residual clamp (\textbf{Supplementary Fig.~S2}, \textbf{Supplementary Table~S6}).
+
+\textbf{Bootstrap procedures:} (1) \emph{Native DRP, CrossScreen, and external panels (\texttt{followup\_\allowbreak h2/\allowbreak inference.py}, \texttt{seed = 495123}; \texttt{nextgen\_\allowbreak h2/\allowbreak metrics.py} / \texttt{EXP02}, \texttt{seed = 94071 / 318743}):} 2,000 shared Exponential(1) Bayesian cluster-bootstrap draws. Centering, ranking, and per-unit metrics are computed once on each fixed $(\text{screen}, \text{fold})$ block without recentering inside draws; paired contrasts share identical cluster weights across compared models and across screens/folds, forming weighted unit means per $(\text{screen}, \text{fold})$ before equal-fold and equal-screen macro averaging. Drug-level correlation metrics (\texttt{spearman}, \texttt{interaction\_spearman}) are held fixed per drug and clustered strictly over transitive scaffolds (1,001 internally; 66 on GDSC1 [48 obs / 18 unobs], 64 on LIMORE [56 / 8], 73 on LICOB [53 / 20], 18 on LICOB18 [9 / 9]). Sample-level retrieval metrics (\texttt{ndcg\_at\_5}, \texttt{precision\_at\_5}) are clustered over sample clusters: main-text and primary-table CIs report the archived primary bootstrap estimates (991 lineages internally; on GDSC1, 711 eligible cells on all 66 drugs [710 obs; 694 unobs]; 50 cell lines on LIMORE; and 38 unique adult donors on LICOB/LICOB18 after averaging the 43 organoid models within donor), whereas revised cohort-specific Cellosaurus-family grouping (980 families internally; 703 eligible families on GDSC1 all-drug [702 obs; 686 unobs], 705 families overall) is reported as the grouping sensitivity analysis in \textbf{Supplementary Table~S9}. In \textbf{Supplementary Table~S9} (\texttt{trackb\_family.py}), \texttt{Resampling} draws sample-cluster weights before scaffold weights from the same RNG stream (\texttt{seed = 495123}), so changing sample-cluster cardinality ($991 \to 980$ internally; $713 \to 705$ on GDSC1) advances the RNG state and yields different Monte Carlo scaffold draws (producing relative CI-width changes of $-2.6\%$ to $+5.5\%$, i.e., CI-width ratios of 0.974 to 1.055 on drug-level $\rho$, versus exactly 1.0000 on LIMORE where the 50 line clusters are unchanged); drug-level $\rho$ is still clustered strictly by transitive scaffolds without cell-family reranking. By contrast, \texttt{EXP02} (\textbf{Supplementary Table~S6}) draws scaffold clusters independently (\texttt{seed = 318743}), leaving drug-level CIs strictly invariant. (2) \emph{Held/core68 Core68 evaluator:} 2,000 lineage multinomial draws using weighted tied ranks across lineage-aggregated blocks. (3) \emph{Double-cold (\texttt{E3} / \texttt{EXP01}):} crossed $\text{scaffold} \times \text{family}$ cluster-bootstrap (\texttt{seed = 495123}) in which family Exponential(1) weights rerank cells via weighted midranks within each eligible drug (without recentering interaction residuals inside draws) before scaffold-weighted aggregation across drugs, paired with \texttt{family980} weights for NDCG@5. (4) \emph{Shortlist Jaccard summaries (\textbf{Fig.~5d}):} mean sample-level Top-5 Jaccard overlap vs.\ truth and intersample Top-5 Jaccard distance over distinct sample pairs $(i \ne j)$ weighted by $w_i w_j$ using the cohort-specific sample-cluster Exponential(1) weights above (980 families on DRP, 703 eligible families on GDSC1, 50 lines on LIMORE, 38 donors on LICOB). These metrics replaced unique-combination richness, which exhibited downward bootstrap bias in 656/798 checks due to sample duplication under resampling.
+
+\clearpage
+\section{Supplementary Figures}
+
+\begin{figure}[ht!]
+  \centering
+  \includegraphics[width=0.70\textwidth]{../figures/figS1_tau_sensitivity.pdf}
+  \caption{\textbf{Hierarchical $\tau$ sensitivity across known-screen and shared-inference settings.} Evaluated discrete $\tau \in \{0, 0.25, 0.5, 1, 2, 4\}$ in screen task Gram matrix $T = \mathbf{1}\mathbf{1}^\top + \tau I$ at each role's fixed selected ridge penalty $\lambda$, contrasting known-screen internal DRP ($+\tau f_s$, rising from 0.348 at $\tau = 0$ to 0.438 at $\tau = 4$) against shared inference ($\tau f_s = 0$) internal DRP (0.348 $\to$ 0.341), LIMORE (0.278 $\to$ 0.285), GDSC1 (0.206 $\to$ 0.208), and CrossScreen (0.152 $\to$ 0.168) on LINCS-observed compounds.}
+  \label{fig:S1}
+\end{figure}
+
+\begin{figure}[ht!]
+  \centering
+  \includegraphics[width=0.76\textwidth]{../figures/figS2_held68_evaluator_audit.pdf}
+  \caption{\textbf{Held/core68 evaluator concordance and multi-component objective-repair sensitivity.} Paired \texttt{Selected Nonlinear} $-$ \texttt{Split Kernel} contrasts across all 9 Held/core68 splits (45,428 rows, 36 observed parents) comparing the legacy Core68 evaluator (filled circles, 95\% lineage multinomial CIs) against native-evaluator rescoring (open squares, 95\% Exponential(1) cluster CIs) across per-drug $\rho$, interaction $\rho$, NDCG@5, and Precision@5. Negative macro contrasts persist across all four metrics under both evaluators (macro labels show Core68 / Native); per-screen, GDSC2 min-max NDCG@5 turns modestly positive under the native evaluator ($+0.007$ [$+0.001$, $+0.012$]) without altering the negative macro balance. Counterfactual repair of the multicomponent objective changed 3/4 affected selected configurations but 0/15 split-winning recipes ($+0.000$ shift under both evaluators; archived run codes \texttt{EXP02} and \texttt{EXP04} and exact values in \textbf{Supplementary Tables~S6, S7, and S10}).}
+  \label{fig:S2}
+\end{figure}
+
+\clearpage
+\begin{figure}[ht!]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../figures/figS3_methodological_audits.pdf}
+  \caption{\textbf{Methodological, provenance, and numerical precision audits.} \textbf{a}, Cell-family overlap across all 12 legacy Cell-Cold and Held/core68 splits (0\% under 991-lineage; 0.50\% to 2.52\% under 980-family) and post-hoc exclusion stability under both Core68 and Native evaluators. \textbf{b}, Native-evaluator null-surface and floating-point sensitivity showing nonzero constant drug-mean interaction $\rho$ caused by $\sim 10^{-11}$ centering residuals (zeroed by $10^{-9}$ clamp on Drug-Cold/GDSC1) and \texttt{float32} 1 ULP ($5.96 \times 10^{-8}$) donor averaging on LICOB (zeroed in \texttt{float64}), with max $2.19 \times 10^{-9}$ change on nonnull contrasts. \textbf{c}, Screen-unexposed (\texttt{v1\_base}) versus archived pooled (\texttt{v2\_base}) inner hierarchical minimax regret across all 7 E5 roles, alongside the completed strictly screen-unexposed end-to-end nested LOSO refit across the three CrossScreen holdouts (\texttt{Hier-MTK} $\Delta$Obs $\rho = -0.0013$, $\Delta$All NDCG@5 $= +0.0060$). \textbf{d}, Revised-over-legacy grouping conditional 95\% CI-width ratios across all 12 registered hierarchical contrasts (0.974 to 1.055; 12/12 CI sign classifications retained; cohort-specific cluster counts in \textbf{Supplementary Table~S9}). Internal audit identifiers are mapped in \textbf{Supplementary Table~S10}.}
+  \label{fig:S3}
+\end{figure}
+
+\clearpage
+\section{Supplementary Tables}
+
+% --- TABLE S1 ---
+\begin{table}[ht!]
+\centering
+\caption{\textbf{Model glossary mapping manuscript names to archived repository identifiers, inference settings, and dataset exposure timeline.}}
+\fontsize{7.0}{8.9}\selectfont
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{L{2.55cm}L{2.45cm}C{1.65cm}C{1.75cm}Z}
+\toprule
+\rowcolor{ncnavy}
+\textcolor{white}{\textbf{Manuscript Name}} & \textcolor{white}{\textbf{Archived ID}} & \textcolor{white}{\textbf{Query LINCS}} & \textcolor{white}{\textbf{Screen Term}} & \textcolor{white}{\textbf{Fit / Selection Data \& Exposure Notes}} \\
+\midrule
+\texttt{ChemTarget} & \texttt{C1} & No & No & ECFP4 + target + physchem kernel ($\lambda = 4$); no LINCS \\
+\rowcolor{ncrow}
+\texttt{ChemTarget+Int} & \texttt{Cchem\_int} & No & No & \texttt{C1} residuals + inner-selected chemistry and target intercept (9 candidates; DRP, CrossScreen \& ext.) \\
+\texttt{Potency-Only} & \texttt{F01\_only} & Intercept only & No & Constant per drug prediction (Spearman $= 0.0$ by convention) \\
+\rowcolor{ncrow}
+\texttt{Pooled-Base} & \texttt{H2v1} & Obs only (61\%) & No & Earlier LINCS kernel ($w = 0.50$, mask 0.15) + v1 intercept \\
+\texttt{Pooled-Tuned} & \texttt{H2v2} & Obs only (61\%) & No & Retuned multi-view kernel (\texttt{v2\_base}) + v2 intercept; \texttt{C1} fallback on 462 unobs \\
+\rowcolor{ncrow}
+\texttt{Pooled-CV} & \texttt{Sel\_Pooled} (\texttt{E4}/\texttt{E5}) & Obs only & No & CrossScreen nested pooled-CV comparator: inner three-fold scaffold-grouped CV on each fold's 2 training screens (160 kernels, 16 intercepts; obs $\rho = 0.1498$, NDCG $= 0.5313$) \\
+\texttt{LOSO-Pooled} & \texttt{H2\_LOSO\_Full} (\texttt{E4}) & Obs only & No & Selected via strict screen+scaffold LOSO-CV ($\lambda = 32$, shrunk intercept) \\
+\rowcolor{ncrow}
+\texttt{Minimax-Base} & \texttt{P1\_Minimax} (\texttt{E5}) & Obs only & No & Selected by minimax pooled/LOSO regret without screen-specific component \\
+\texttt{Screen-Std} & \texttt{P3A\_ScreenDeb.} (\texttt{E5}) & Obs only & No & Fit-screen centering \& standardization; 3D signal with DRP/GDSC1 tradeoffs \\
+\rowcolor{ncrow}
+\texttt{Hier-MTK (Shared)} & \texttt{P3B\_Shared} (\texttt{E5}) & Obs only & No ($\tau f_s = 0$) & Shared component $f_{\text{shared}}$ of \texttt{P3B} paired with pooled-CV-selected intercept (externally \texttt{convex\_blend/0.75}, $\alpha = 0.75, \gamma = 1.0$) \\
+\rowcolor{ncblue}
+\texttt{Hier-MTK} & \texttt{H2\_v3\_Combined} (\texttt{E5}) & Obs only & DRP/E3 Kn.\ ($+\tau f_s$) & \texttt{P3B} minimax ($\tau \in \{2,4\}$) + LOSO-selected intercept (externally \texttt{screen\_median\_centered\_shrinkage}, $\alpha = 0.5, \gamma = 0.5$); double-cold pass (\texttt{GO\_DOUBLE\_COLD}); \texttt{v1\_base} LOSO verified \\
+\texttt{Avail-Mask} / \texttt{Perm-LINCS} & \texttt{C2} / \texttt{C3} & Mask / Perm. & DRP/E3 matched & Locked internal \& double-cold negative controls matching \texttt{P3B} architecture \\
+\rowcolor{ncrow}
+5 Nonlinear Recipes & \texttt{H3v2} (Attn, GBDT, FiLM, GNN, Hybrid) & Obs + flags & No & 3 seeds (11711, 11729, 11743), frozen \texttt{boundary\_1}; \texttt{parts=True} repaired (0/15 split-winner changes) \\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+{\fontsize{6.9}{8.5}\selectfont\color{ncslate}\textit{Study IDs archived in repository scripts: 2$\times$2 swap = \texttt{E1}; Double-cold = \texttt{E3}; LOSO-CV = \texttt{E4}; Hierarchical benchmark = \texttt{E5}; Nonlinear benchmark = \texttt{H3v2}. Core scripts are publicly archived across six pinned GitHub branch commits listed in Code availability (\texttt{dafa4d82}, \texttt{9d663663}, \texttt{7c4ddc2b}, \texttt{1287c0ba}, \texttt{c4428216}, and \texttt{881c55c0}); follow-up verification runners (\texttt{EXP01} = Double-cold \texttt{Hier-MTK}, \texttt{EXP02} = Held/core68 Native-evaluator, \texttt{EXP03} = CrossScreen \texttt{ChemTarget+Int} \& unexposed \texttt{v1\_base}, and \texttt{EXP04} = \texttt{parts=True} counterfactual repair) are indexed by per-file SHA-256 checksums in \texttt{rebuttal\_experiments\_receipt.json} and are pending public repository push and tagged Zenodo release as detailed in Code availability. Scoping-to-lock timeline: GDSC1, LIMORE, and LICOB were inspected during upstream scoping for alignment, overlap, endpoint scaling, and exploratory baseline correlations; all E5/H3 architectures, hyperparameters, and intercepts were then locked strictly via internal CV (\texttt{external\_cohort\_access} $= 0$) prior to single-pass external scoring. Archived CrossScreen holdouts (archived roles \texttt{T1 folds 0 to 2}) inherited \texttt{v2\_base} weights selected upstream across all three internal screens, and \texttt{EXP03} verified end-to-end strictly screen-unexposed \texttt{v1\_base} refits.}}
+\end{table}
+
+% --- TABLE S2 ---
+\begin{table}[ht!]
+\centering
+\caption{\textbf{Complete 2$\times$2 (\texttt{E1}) frozen-component swap scores and worked Shapley attribution on internal DRP (all 1,186 parents).}}
+\fontsize{7.3}{9.2}\selectfont
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabularx}{\textwidth}{L{3.45cm}L{2.75cm}L{2.65cm}YYYY}
+\toprule
+\rowcolor{ncnavy}
+\textcolor{white}{\textbf{Swap Arm (Archive)}} & \textcolor{white}{\textbf{Kernel}} & \textcolor{white}{\textbf{Drug Intercept}} & \textcolor{white}{\textbf{NDCG@5}} & \textcolor{white}{\textbf{Precision@5}} & \textcolor{white}{\textbf{Per-Drug $\rho$}} & \textcolor{white}{\textbf{Interaction $\rho$}} \\
+\midrule
+Base-K+Base-I (\texttt{F00} / \texttt{H2v1}) & \texttt{Pooled-Base} & \texttt{Pooled-Base} & 0.538338 & 0.197759 & 0.304937 & 0.230450 \\
+\rowcolor{ncrow}
+Tuned-K+Base-I (\texttt{F10}) & \texttt{Pooled-Tuned} & \texttt{Pooled-Base} & 0.543774 & 0.201292 & 0.311439 & 0.236895 \\
+Base-K+Tuned-I (\texttt{F01}) & \texttt{Pooled-Base} & \texttt{Pooled-Tuned} & 0.666258 & 0.331939 & 0.304937 & 0.230450 \\
+\rowcolor{ncrow}
+Tuned-K+Tuned-I (\texttt{F11} / \texttt{H2v2}) & \texttt{Pooled-Tuned} & \texttt{Pooled-Tuned} & 0.672069 & 0.335277 & 0.311439 & 0.236895 \\
+\midrule
+\texttt{Potency-Only} (\texttt{F01\_only}) & Zero residual & \texttt{Pooled-Tuned} & 0.643857 & 0.313660 & 0.000000$^\ast$ & 0.000000$^\ast$ \\
+\rowcolor{ncrow}
+\texttt{ChemTarget+Int} (\texttt{Cchem\_int}) & \texttt{ChemTarget} & Chemistry and target int. & 0.601378 & 0.260671 & 0.287228 & 0.157912 \\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+{\fontsize{6.9}{8.6}\selectfont\color{ncslate}\textit{Two-way Shapley NDCG@5 attribution averaging both swap orders (\texttt{F11} $-$ \texttt{F00} $= +0.133731$; 0.0 max replay error): Intercept share $= \tfrac{1}{2}[(0.666258 - 0.538338) + (0.672069 - 0.543774)] = +0.128108$ (95.80\%); Kernel share $= \tfrac{1}{2}[(0.543774 - 0.538338) + (0.672069 - 0.666258)] = +0.005624$ (4.20\%). $^\ast$Assigned 0.0 by evaluator convention for constant per-drug predictions.}}
+\end{table}
+
+\clearpage
+% --- TABLE S3 ---
+\begin{table}[ht!]
+\centering
+\caption{\textbf{Complete structured-kernel matrix across DRP, CrossScreen, and GDSC1 (Part A), strictly screen-unexposed CrossScreen refits (Part B), and per-screen denominator reconciliation (Part C).}}
+\fontsize{6.8}{8.6}\selectfont
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabularx}{\textwidth}{L{2.55cm}C{1.40cm}YYYYYYYYC{1.85cm}}
+\toprule
+\rowcolor{ncnavy}
+\textcolor{white}{\textbf{Model}} & \textcolor{white}{\textbf{Setting (DRP/Ext)}} & \textcolor{white}{\textbf{DRP Obs $\rho$}} & \textcolor{white}{\textbf{DRP Int.\ $\rho$}} & \textcolor{white}{\textbf{DRP All NDCG}} & \textcolor{white}{\textbf{Cross Obs $\rho$}} & \textcolor{white}{\textbf{Cross All NDCG}} & \textcolor{white}{\textbf{GDSC1 Obs $\rho$}} & \textcolor{white}{\textbf{GDSC1 Int.\ $\rho$}} & \textcolor{white}{\textbf{GDSC1 All NDCG}} & \textcolor{white}{\textbf{GDSC1 Obs(48)/ Unobs(18)}} \\
+\midrule
+\multicolumn{11}{l}{\textit{\textbf{Part A: Archived Structured Kernel Matrix (Shared/Pooled Inference vs.\ Known-Screen on Internal DRP)}}} \\
+ChemTarget & Pool / Sh. & 0.3109 & 0.1732 & 0.5282 & 0.1313 & 0.4876 & 0.1761 & 0.0909 & 0.4221 & 0.4716 / 0.2994 \\
+\rowcolor{ncrow}
+ChemTarget+Int & Pool / Sh. & 0.3109 & 0.1732 & 0.6014 & 0.1313 & 0.4968 & 0.1761 & 0.0909 & 0.5564 & 0.5999 / \textbf{0.5039} \\
+Pooled-Base & Pool / Sh. & 0.3382 & 0.2737 & 0.5383 & 0.1526 & 0.4890 & 0.2008 & 0.1551 & 0.4215 & 0.4703 / 0.2994 \\
+\rowcolor{ncrow}
+Pooled-Tuned & Pool / Sh. & \textbf{0.3480} & 0.2814 & 0.6721 & 0.1468 & 0.5297 & 0.2065 & 0.1604 & 0.4371 & 0.4951 / 0.2994 \\
+Pooled-CV & Cross only & NA & NA & NA & 0.1498 & \textbf{0.5313} & NA & NA & NA & NA \\
+\rowcolor{ncrow}
+LOSO-Pooled & LOSO / Sh. & 0.3210 & 0.2623 & 0.6640 & 0.1553 & 0.5263 & 0.1890 & 0.1485 & 0.5343 & 0.5624 / 0.3948 \\
+Minimax-Base & Min.\ / Sh. & 0.3477 & 0.2864 & \textbf{0.6753} & 0.1520 & 0.5305 & 0.2038 & 0.1670 & \textbf{0.6391} & 0.6914 / 0.3775 \\
+\rowcolor{ncrow}
+Hier-MTK (Shared) & Sh.\ / Sh. & 0.3422 & \textbf{0.2965} & 0.6641 & 0.1682 & 0.5157 & \textbf{0.2081} & \textbf{0.1875} & 0.5873 & 0.6569 / 0.3320 \\
+\rowcolor{ncblue}
+\textbf{Hier-MTK} & \textbf{Kn.$^\dagger$ / Sh.$^\ddagger$} & \textbf{0.4390}$^\dagger$ & \textbf{0.3396}$^\dagger$ & \textbf{0.6660}$^\dagger$ & \textbf{0.1688}$^\ddagger$ & 0.5125$^\ddagger$ & \textbf{0.2081}$^\ddagger$ & \textbf{0.1875}$^\ddagger$ & 0.6181$^\ddagger$ & \textbf{0.6943} / 0.3609 \\
+Avail-Mask & Kn.$^\dagger$ / NA & 0.4076$^\dagger$ & 0.2211$^\dagger$ & 0.6232$^\dagger$ & NA & NA & NA & NA & NA & NA \\
+\rowcolor{ncrow}
+Perm-LINCS & Kn.$^\dagger$ / NA & 0.3836$^\dagger$ & 0.1513$^\dagger$ & 0.5704$^\dagger$ & NA & NA & NA & NA & NA & NA \\
+\bottomrule
+\end{tabularx}
+
+\vspace{6pt}
+\fontsize{6.9}{8.7}\selectfont
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{L{3.55cm}C{1.35cm}C{1.35cm}C{1.45cm}L{2.25cm}Z}
+\toprule
+\rowcolor{ncnavy}
+\textcolor{white}{\textbf{Part B: CrossScreen Strict Refit (\texttt{EXP03})}} & \textcolor{white}{\textbf{Cross Obs $\rho$}} & \textcolor{white}{\textbf{Cross Int.\ $\rho$}} & \textcolor{white}{\textbf{Cross All NDCG}} & \textcolor{white}{\textbf{Paired Reference}} & \textcolor{white}{\textbf{Paired $\Delta$ [95\% Cond.\ CI]}} \\
+\midrule
+\texttt{ChemTarget+Int} (LOSO int.) & 0.1313 & 0.1147 & 0.4968 & vs.\ \texttt{Hier-MTK} (arch.) & $\Delta\rho = -0.0376$ [$-0.0446$, $-0.0303$]; $\Delta$NDCG $= -0.0158$ [$-0.0206$, $-0.0111$] \\
+\rowcolor{ncrow}
+\texttt{ChemTarget+Int} (pooled-CV int.) & 0.1313 & 0.1147 & 0.5090 & vs.\ \texttt{ChemTarget+Int} & $\Delta\rho = 0.0000$; $\Delta$NDCG $= +0.0123$ [$+0.0100$, $+0.0145$] \\
+\rowcolor{ncblue}
+\textbf{\texttt{Hier-MTK} (unexposed \texttt{v1\_base})} & \textbf{0.1675} & \textbf{0.1914} & 0.5185 & vs.\ \texttt{Hier-MTK} (arch.) & $\Delta\rho = -0.0013$ [$-0.0026$, $+0.0000$]; $\Delta$Int.\ $-0.0036$; $\Delta$NDCG $= +0.0060$ [$+0.0040$, $+0.0079$] \\
+\texttt{Minimax-Base} (\texttt{v1\_base}, LOSO anc.) & 0.1514 & 0.1854 & \textbf{0.5362} & vs.\ \texttt{Minimax-Base} (arch.) & $\Delta\rho = -0.0006$ [$-0.0021$, $+0.0009$]; $\Delta$NDCG $= +0.0056$ [$+0.0029$, $+0.0084$] \\
+\rowcolor{ncrow}
+\texttt{Minimax-Base} (\texttt{v1\_base}, pool anc.) & 0.1514 & 0.1854 & 0.5248 & vs.\ \texttt{Minimax-Base} (arch.) & $\Delta\rho = -0.0006$ [$-0.0021$, $+0.0009$]; $\Delta$NDCG $= -0.0058$ [$-0.0086$, $-0.0030$] \\
+\bottomrule
+\end{tabularx}
+
+\vspace{6pt}
+\fontsize{7.0}{8.8}\selectfont
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{L{2.55cm}C{3.20cm}C{2.40cm}C{1.40cm}C{1.45cm}YYY}
+\toprule
+\rowcolor{ncnavy}
+\textcolor{white}{\textbf{Part C: Screen / Scope}} & \textcolor{white}{\textbf{Rows (All/Obs/Unobs)}} & \textcolor{white}{\textbf{Parents (All/Obs/Unobs)}} & \textcolor{white}{\textbf{Obs Frac.}} & \textcolor{white}{\textbf{Elig.\ Units}} & \textcolor{white}{\textbf{All $\rho$}} & \textcolor{white}{\textbf{Obs $\rho$}} & \textcolor{white}{\textbf{Unobs $\rho$}} \\
+\midrule
+CTRPv2 & 285,842 / 179,769 / 106,073 & 494 / 301 / 193 & 60.9\% & 494 & 0.340149 & 0.370131 & 0.292881 \\
+\rowcolor{ncrow}
+GDSC2 & 83,995 / 55,913 / 28,082 & 139 / 94 / 45 & 67.6\% & 139 & 0.267411 & 0.337621 & 0.126421 \\
+PRISM20Q2 & 300,993 / 194,477 / 106,516 & 682 / 440 / 242 & 64.5\% & 682 & 0.326755 & 0.336342 & 0.308515 \\
+\rowcolor{ncblue}
+\textbf{Equal-Screen Macro} & \textbf{670,830 / 430,159 / 240,671} & \textbf{1,186 / 724 / 462} & \textbf{61.0\% union} & \textbf{1,315} & \textbf{0.311438} & \textbf{0.348031} & \textbf{0.242606} \\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+{\fontsize{6.8}{8.4}\selectfont\color{ncslate}\textit{Part~A bold marks the highest point value within each inference setting (shared/pooled vs.\ known-screen$^\dagger$ on DRP; shared$^\ddagger$ on CrossScreen/GDSC1). Part~B reports strictly screen-unexposed (\texttt{v1\_base}) end-to-end nested LOSO refits (\texttt{EXP03}; max solver residual $3.62 \times 10^{-5}$); vs.\ \texttt{LOSO-Pooled}, unexposed \texttt{Hier-MTK} achieved $\Delta\rho = +0.0123$ [$+0.0086$, $+0.0159$] and $\Delta$NDCG $= -0.0078$ [$-0.0103$, $-0.0053$]. Part~C reconciles \texttt{Pooled-Tuned} DRP all-drug macro $\rho = 0.311438$: unique-parent weighting $(724 \times 0.3480 + 462 \times 0.2426)/1{,}186 = 0.30694$ differs because native macro scoring averages equally across eligible units per $(\text{screen}, \text{fold})$, across 3 folds per-screen, and equally (1/3) across screens: $(0.340149 + 0.267411 + 0.326755)/3 = 0.311438$.}}
+\end{table}
+
+\clearpage
+% --- TABLE S4 ---
+\begin{table}[ht!]
+\centering
+\caption{\textbf{Complete descriptive Shapley decomposition across all 12 internal blocks (\texttt{Hier-MTK} vs.\ reference) and GDSC2 fold 1 compounds with largest Top-5 frequency shifts.}}
+\fontsize{7.1}{8.9}\selectfont
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\textwidth}{L{2.55cm}L{1.95cm}C{2.85cm}C{1.75cm}C{1.45cm}Z}
+\toprule
+\rowcolor{ncnavy}
+\textcolor{white}{\textbf{Cohort \& Block}} & \textcolor{white}{\textbf{Reference}} & \textcolor{white}{\textbf{Total $\Delta$NDCG@5 [95\% CI]}} & \textcolor{white}{\textbf{Drug-Mean Shift}} & \textcolor{white}{\textbf{Pers.\ Shift}} & \textcolor{white}{\textbf{Empirical Driver}} \\
+\midrule
+DRP CTRPv2 f0 & Pooled-Tuned & $-0.0472$ [$-0.0524$, $-0.0421$] & $-0.0507$ & $+0.0035$ & Drug-mean shift dominant \\
+\rowcolor{ncrow}
+DRP CTRPv2 f1 & Pooled-Tuned & $+0.0820$ [$+0.0753$, $+0.0885$] & $+0.0770$ & $+0.0050$ & Drug-mean shift dominant \\
+DRP CTRPv2 f2 & Pooled-Tuned & $+0.0438$ [$+0.0376$, $+0.0501$] & $+0.0483$ & $-0.0045$ & Drug-mean shift dominant \\
+\rowcolor{ncrow}
+DRP GDSC2 f0 & Pooled-Tuned & $+0.0305$ [$+0.0241$, $+0.0371$] & $+0.0300$ & $+0.0005$ & Drug-mean shift dominant \\
+\rowcolor{ncblue}
+\textbf{DRP GDSC2 f1} & \textbf{Pooled-Tuned} & \textbf{$-$0.1653 [$-$0.1769, $-$0.1531]} & \textbf{$-$0.1538 (93.1\%)} & \textbf{$-$0.0115} & \textbf{Drug-mean shift dominant (see footnote for compound shifts)} \\
+\rowcolor{ncrow}
+DRP GDSC2 f2 & Pooled-Tuned & $+0.1306$ [$+0.1217$, $+0.1399$] & $+0.1269$ & $+0.0037$ & Drug-mean shift dominant \\
+DRP PRISM20Q2 f0 & Pooled-Tuned & $-0.0397$ [$-0.0438$, $-0.0356$] & $-0.0394$ & $-0.0002$ & Drug-mean shift dominant \\
+\rowcolor{ncrow}
+DRP PRISM20Q2 f1 & Pooled-Tuned & $-0.0277$ [$-0.0344$, $-0.0215$] & $-0.0229$ & $-0.0049$ & Drug-mean shift dominant \\
+DRP PRISM20Q2 f2 & Pooled-Tuned & $-0.0618$ [$-0.0690$, $-0.0540$] & $-0.0632$ & $+0.0014$ & Drug-mean shift dominant \\
+\midrule
+\rowcolor{ncrow}
+CrossScreen CTRP & LOSO-Pooled & $-0.0261$ [$-0.0295$, $-0.0228$] & $-0.0096$ & $-0.0165$ & Personalization shift dominant \\
+CrossScreen GDSC2 & LOSO-Pooled & $-0.0160$ [$-0.0203$, $-0.0119$] & $-0.0003$ & $-0.0157$ & Personalization shift dominant \\
+\rowcolor{ncrow}
+CrossScreen PRISM & LOSO-Pooled & $+0.0007$ [$-0.0025$, $+0.0039$] & $-0.0018$ & $+0.0025$ & Nearly zero net shift \\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+{\fontsize{6.8}{8.4}\selectfont\color{ncslate}\textit{Descriptive decomposition computed by swapping frozen drug means versus cell-centered residuals without refitting. GDSC2 fold 1 Top-5 selection-frequency shifts (Mechanism; observed potency rank in GDSC2 fold 1; \texttt{Pooled-Tuned} $\to$ \texttt{Hier-MTK} count). Decreased: YM155 (Survivin; \#1; $328 \to 0$), MK-1775 (WEE1/PLK1; \#3; $594 \to 209$), Topotecan (TOP1; \#7; $539 \to 136$), Mitoxantrone (TOP2; \#8; $480 \to 14$), Camptothecin (TOP1; \#14; $395 \to 4$). Increased: Methotrexate (DHFR; \#10; $14 \to 595$), 17-AAG (HSP90; \#16, LINCS-unobserved; $0 \to 572$), 681640 (\#11, LINCS-unobserved; $43 \to 376$), AZD6244 (MEK; \#29; $108 \to 323$).}}
+\end{table}
+
+% --- TABLE S5 (Unified Nonlinear + Kernel Matrix, Zero Duplication) ---
+\clearpage
+\begin{table}[ht!]
+\centering
+\caption{\textbf{Unified matched performance matrix for nonlinear recipes and structured kernels across internal Drug-Cold and GDSC1 (Part A), HCC all-support endpoints (Part B), and HCC LINCS-observed endpoints with key paired contrasts (Part C).}}
+\fontsize{6.6}{8.4}\selectfont
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabularx}{\textwidth}{L{2.50cm}L{1.60cm}YYYYC{2.00cm}|YYYY|C{1.15cm}}
+\toprule
+\rowcolor{ncnavy}
+\textcolor{white}{\textbf{Part A: Panel ($n$)}} & \textcolor{white}{\textbf{Metric}} & \textcolor{white}{\textbf{Attn}} & \textcolor{white}{\textbf{GBDT}} & \textcolor{white}{\textbf{FiLM}} & \textcolor{white}{\textbf{GNN}} & \textcolor{white}{\textbf{Hybrid ($\pm$SD)}} & \textcolor{white}{\textbf{Pool-B.}} & \textcolor{white}{\textbf{Chem+I}} & \textcolor{white}{\textbf{Pool-T.}} & \textcolor{white}{\textbf{H-MTK Sh.}} & \textcolor{white}{\textbf{H-MTK$^{\dagger/\ddagger}$}} \\
+\midrule
+\multicolumn{11}{l|}{\textit{\textbf{Internal Drug-Cold (670,830 rows): Shared / Pooled Inference (Primary Comparison)}}} & \cellcolor{ncblue}\textit{\textbf{Known$^\dagger$}} \\
+Drug-Cold (All, 1,186) & Per-drug $\rho$ & 0.2775 & 0.3079 & 0.3030 & 0.3040 & \textbf{0.3114} $\pm$ 0.0025 & 0.3049 & 0.2872 & \textbf{0.3114} & 0.3081 & \cellcolor{ncblue}0.3693$^\dagger$ \\
+\rowcolor{ncrow}
+Drug-Cold (All, 1,186) & Inter.\ $\rho$ & 0.1801 & 0.2167 & 0.2311 & 0.2350 & 0.2265 $\pm$ 0.0017 & 0.2304 & 0.1579 & \textbf{0.2369} & 0.2036 & \cellcolor{ncblue}0.2610$^\dagger$ \\
+Drug-Cold (All, 1,186) & NDCG@5 & 0.5287 & 0.5413 & 0.5462 & 0.5457 & 0.5976 $\pm$ 0.0089 & 0.5383 & 0.6014 & \textbf{0.6721} & 0.6641 & \cellcolor{ncblue}0.6660$^\dagger$ \\
+\rowcolor{ncrow}
+Drug-Cold (Obs, 724) & NDCG@5 & 0.5480 & 0.5559 & 0.5716 & 0.5693 & 0.6576 $\pm$ 0.0107 & 0.5532 & 0.6284 & \textbf{0.7457} & 0.7357 & \cellcolor{ncblue}0.7155$^\dagger$ \\
+Drug-Cold (Unobs, 462) & NDCG@5 & 0.5746 & 0.5653 & 0.5798 & 0.5813 & 0.5904 $\pm$ 0.0082 & 0.5720 & \textbf{0.6282} & 0.5720 & 0.5720 & \cellcolor{ncblue}0.6400$^\dagger$ \\
+\midrule
+\multicolumn{11}{l|}{\textit{\textbf{External GDSC1 (39,545 rows; All Models Under Matched Shared Inference, $\tau f_s = 0$)}}} & \textit{\textbf{Shared$^\ddagger$}} \\
+\rowcolor{ncrow}
+GDSC1 (All, 66) & Per-drug $\rho$ & 0.1698 & 0.1710 & 0.1885 & 0.1888 & 0.1882 $\pm$ 0.0008 & 0.1857 & 0.1677 & 0.1898 & \textbf{0.1910} & \textbf{0.1910}$^\ddagger$ \\
+GDSC1 (All, 66) & NDCG@5 & 0.4238 & 0.4024 & 0.3997 & 0.4071 & 0.5926 $\pm$ 0.0407 & 0.4215 & 0.5564 & 0.4371 & 0.5873 & \textbf{0.6181}$^\ddagger$ \\
+\rowcolor{ncrow}
+GDSC1 (Unobs, 18) & NDCG@5 & 0.3180 & 0.2777 & 0.3104 & 0.2919 & 0.2172 $\pm$ 0.0210 & 0.2994 & \textbf{0.5039} & 0.2994 & 0.3320 & 0.3609$^\ddagger$ \\
+\bottomrule
+\end{tabularx}
+
+\vspace{6pt}
+\fontsize{6.5}{8.3}\selectfont
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabularx}{\textwidth}{L{2.30cm}L{1.55cm}YYYYC{1.95cm}|YYYYYC{1.15cm}}
+\toprule
+\rowcolor{ncnavy}
+\textcolor{white}{\textbf{Part B: HCC All-Supp.}} & \textcolor{white}{\textbf{Metric}} & \textcolor{white}{\textbf{Attn}} & \textcolor{white}{\textbf{GBDT}} & \textcolor{white}{\textbf{FiLM}} & \textcolor{white}{\textbf{GNN}} & \textcolor{white}{\textbf{Hybrid ($\pm$SD)}} & \textcolor{white}{\textbf{Pool-B.}} & \textcolor{white}{\textbf{Chem+I}} & \textcolor{white}{\textbf{Pool-T.}} & \textcolor{white}{\textbf{H-MTK Sh.}} & \textcolor{white}{\textbf{H-MTK$^\ddagger$}} & \textcolor{white}{\textbf{Scr-Std}} \\
+\midrule
+LIMORE (All, 68) & All $\rho$ & 0.1648 & 0.1401 & 0.1990 & 0.2227 & 0.2865 $\pm$ 0.0086 & \textbf{0.2965} & 0.2931 & 0.2608 & 0.2799 & 0.2799 & 0.2119 \\
+\rowcolor{ncrow}
+LIMORE (All, 68) & All NDCG & 0.5090 & 0.5431 & 0.5098 & 0.5355 & \textbf{0.5892} $\pm$ 0.0019 & 0.5394 & 0.5387 & 0.5251 & 0.5423 & 0.5423 & 0.5593 \\
+LICOB (All, 76) & All $\rho$ & $-$0.0001 & 0.0726 & 0.0480 & 0.0530 & 0.0006 $\pm$ 0.0041 & 0.0007 & $-$0.0033 & 0.0148 & 0.0222 & 0.0222 & \textbf{0.0759} \\
+\rowcolor{ncrow}
+LICOB (All, 76) & All NDCG & 0.6435 & 0.6371 & 0.6480 & 0.6406 & \textbf{0.6681} $\pm$ 0.0003 & 0.6630 & 0.6454 & 0.6622 & 0.6360 & 0.6360 & 0.6438 \\
+LICOB18 (All, 18) & All $\rho$ & $-$0.0306 & \textbf{0.0420} & $-$0.0073 & 0.0415 & $-$0.0865 $\pm$ 0.0124 & $-$0.0862 & $-$0.0854 & $-$0.0768 & $-$0.0543 & $-$0.0543 & 0.0280 \\
+\rowcolor{ncrow}
+LICOB18 (All, 18) & All NDCG & 0.6549 & 0.7044 & 0.6392 & 0.6388 & \textbf{0.7676} $\pm$ 0.0397 & 0.6835 & 0.6819 & 0.6182 & 0.6882 & 0.6344 & 0.7550 \\
+\bottomrule
+\end{tabularx}
+
+\vspace{6pt}
+\fontsize{6.9}{8.7}\selectfont
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{L{2.45cm}L{2.55cm}C{1.35cm}C{1.55cm}Z}
+\toprule
+\rowcolor{ncnavy}
+\textcolor{white}{\textbf{Part C: HCC Cohort}} & \textcolor{white}{\textbf{Model}} & \textcolor{white}{\textbf{Obs $\rho$}} & \textcolor{white}{\textbf{Obs Int.\ $\rho$}} & \textcolor{white}{\textbf{Key Paired Contrast [95\% Cond.\ CI] or Shortlist Diagnostic}} \\
+\midrule
+\textbf{2D LIMORE} & ChemTarget+Int & \textbf{0.3005} & 0.2465 & 68 all / 59 obs drugs $\times$ 50 HCC lines (0 DepMap cell overlap) \\
+\rowcolor{ncrow}
+\textit{(Prev. exp.\ ext.\ \#2)} & Pooled-Tuned & 0.2633 & 0.2714 & Pooled model with weaker ridge regularization; increasing $\lambda$ from 0.5 to 4 recovered $+0.035$ in all-drug $\rho$ (68 compounds). \\
+ & Hier-MTK & 0.2854 & 0.2807 & vs.\ Pooled-Tuned obs $\rho$: $+0.0221$ [$+0.0013$, $+0.0446$]; vs.\ Chem+Int: $-0.0152$ (CI spans 0) \\
+\rowcolor{ncrow}
+ & Hybrid (three-seed) & 0.2962 & \textbf{0.2940} & Highest LIMORE all-drug NDCG@5 (0.5892; Part~B) \\
+ & Screen-Std & 0.2070 & 0.2649 & Screen-standardized auxiliary arm \\
+\midrule
+\rowcolor{ncrow}
+\textbf{3D LICOB} & ChemTarget+Int & 0.0010 & 0.1048 & 76 all / 55 obs drugs $\times$ 38 adult HCC donors (43 models) \\
+\textit{(Prev. exp.\ ext.\ \#3)} & Pooled-Tuned & 0.0260 & 0.1184 & Intersample Top-5 Jaccard distance 0.3530 \\
+\rowcolor{ncrow}
+ & Hier-MTK & 0.0361 & 0.1230 & vs.\ Pooled-Tuned NDCG: $-0.0262$ [$-0.0521$, $-0.0009$]; Jaccard dist 0.0346 \\
+ & Hybrid (three-seed) & 0.0064 & \textbf{0.1246} & Nearly zero donor $\rho$ despite high all-drug NDCG@5 (0.6681; Part~B) \\
+\rowcolor{ncrow}
+ & Screen-Std & \textbf{0.1104} & 0.1202 & vs.\ Pooled-Tuned obs $\rho$: $+0.0844$ [$+0.049$, $+0.123$]; full NDCG $-0.0184$ (CI spans 0); degrades DRP/GDSC1 $\rho$ \\
+\midrule
+\textbf{3D LICOB18} & ChemTarget+Int & $-$0.0919 & 0.0865 & 18 all / 9 obs drugs $\times$ same 38 donors (post-hoc subset of LICOB) \\
+\rowcolor{ncrow}
+\textit{(Subset of LICOB)} & Pooled-Tuned & $-$0.0746 & 0.0590 & Negative donor correlation \\
+ & Hier-MTK & $-$0.0297 & 0.0807 & Negative donor correlation \\
+\rowcolor{ncrow}
+ & Hybrid (three-seed) & $-$0.1028 & 0.0820 & High subset NDCG@5 (0.7676; Part~B) alongside negative donor $\rho$ \\
+ & Screen-Std & \textbf{0.1350} & \textbf{0.0941} & vs.\ Pooled-Tuned NDCG: $+0.1369$ [$+0.1084$, $+0.1650$]; not selected (DRP/GDSC1 tradeoffs) \\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+{\fontsize{6.8}{8.4}\selectfont\color{ncslate}\textit{Column abbreviations: \texttt{Pool-B.} = \texttt{Pooled-Base}, \texttt{Chem+I} = \texttt{ChemTarget+Int}, \texttt{Pool-T.} = \texttt{Pooled-Tuned}, \texttt{H-MTK Sh.} = \texttt{Hier-MTK (Shared)}, \texttt{H-MTK} = \texttt{Hier-MTK}, \texttt{Scr-Std} = \texttt{Screen-Std}. In Part~A internal Drug-Cold rows, bold marks the highest point value within the primary shared/pooled inference comparison (excluding shaded known-screen \texttt{H-MTK}$^\dagger$); on external panels (Part~A GDSC1 and Parts~B and C HCC), all models use shared inference ($\tau f_s = 0$), with \texttt{H-MTK Sh.} and \texttt{H-MTK}$^\ddagger$ pairing the same shared residual kernel with pooled-CV-selected and LOSO-selected drug intercepts, respectively. Part~B provides all-support HCC scores once across all 11 models without repeating them in Part~C. Nonlinear values are three-seed means ($\pm$ unbiased sample SD for \texttt{Hybrid}).}}
+\end{table}
+
+\clearpage
+% --- TABLE S6 (Held/core68 EXP02) ---
+\begin{table}[ht!]
+\centering
+\caption{\textbf{Held/core68 evaluator sensitivity (\texttt{EXP02}): paired \texttt{Selected Nonlinear} $-$ \texttt{Split Kernel} contrasts across all 9 splits (45,428 rows, 36 observed parents) under legacy Core68 versus Native evaluators.}}
+\fontsize{7.0}{8.9}\selectfont
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{L{1.60cm}L{2.10cm}C{3.65cm}C{3.65cm}C{1.35cm}Z}
+\toprule
+\rowcolor{ncnavy}
+\textcolor{white}{\textbf{Screen}} & \textcolor{white}{\textbf{Metric}} & \textcolor{white}{\textbf{Core68 Evaluator [95\% CI]}} & \textcolor{white}{\textbf{Native Evaluator [95\% CI]}} & \textcolor{white}{\textbf{980/991 Width}} & \textcolor{white}{\textbf{Concordance / 1.47\% Excl.\ Sensitivity}} \\
+\midrule
+\rowcolor{ncblue}
+\textbf{Macro} & \textbf{Per-drug $\rho$} & $-0.0140$ [$-0.0224$, $-0.0059$] & \textbf{$-$0.0143 [$-$0.0213, $-$0.0077]} & NA$^\ast$ & Excl.\ 1.47\%: $-0.0140$ [$-0.0208$, $-0.0076$] \\
+\rowcolor{ncblue}
+\textbf{Macro} & \textbf{Interaction $\rho$} & $-0.0186$ [$-0.0251$, $-0.0123$] & \textbf{$-$0.0141 [$-$0.0216, $-$0.0069]} & NA$^\ast$ & Excl.\ 1.47\%: $-0.0138$ [$-0.0214$, $-0.0066$]; $10^{-9}$ clamp identical \\
+\rowcolor{ncblue}
+\textbf{Macro} & \textbf{NDCG@5} & $-0.0068$ [$-0.0091$, $-0.0046$] & \textbf{$-$0.0051 [$-$0.0077, $-$0.0025]} & 1.028 & 980-fam. [$-0.0078$, $-0.0024$]; excl.\ $-0.0048$ [$-0.0072$, $-0.0022$] \\
+\rowcolor{ncblue}
+\textbf{Macro} & \textbf{Precision@5} & $-0.0114$ [$-0.0154$, $-0.0073$] & \textbf{$-$0.0117 [$-$0.0156, $-$0.0079]} & 1.054 & 980-fam. [$-0.0157$, $-0.0076$]; CI sign category retained \\
+\midrule
+CTRPv2 & Per-drug $\rho$ & $-0.0445$ [$-0.0606$, $-0.0277$] & $-0.0444$ [$-0.0582$, $-0.0313$] & NA$^\ast$ & Negative under both (21,458 rows, 35 drugs) \\
+\rowcolor{ncrow}
+CTRPv2 & Interaction $\rho$ & $-0.0425$ [$-0.0538$, $-0.0314$] & $-0.0352$ [$-0.0543$, $-0.0181$] & NA$^\ast$ & Negative under both \\
+CTRPv2 & NDCG@5 & $-0.0161$ [$-0.0203$, $-0.0120$] & $-0.0157$ [$-0.0198$, $-0.0113$] & 1.007 & Negative under both (P@5: $-0.0299$ vs.\ $-0.0306$) \\
+\midrule
+\rowcolor{ncrow}
+GDSC2 & Per-drug $\rho$ & $+0.0040$ [$-0.0032$, $+0.0113$] & $+0.0041$ [$-0.0037$, $+0.0129$] & NA$^\ast$ & Crosses zero under both (17,031 rows, 29 drugs) \\
+GDSC2 & Interaction $\rho$ & $-0.0040$ [$-0.0091$, $+0.0014$] & $+0.0017$ [$-0.0061$, $+0.0113$] & NA$^\ast$ & Crosses zero under both \\
+\rowcolor{ncrow}
+GDSC2 & NDCG@5 & $+0.0022$ [$-0.0018$, $+0.0064$] & $+0.0067$ [$+0.0012$, $+0.0123$] & 1.054 & Turns modestly positive under Native min-max (P@5 $+0.0023$ NS) \\
+\midrule
+PRISM20Q2 & Per-drug $\rho$ & $-0.0015$ [$-0.0184$, $+0.0152$] & $-0.0027$ [$-0.0178$, $+0.0107$] & NA$^\ast$ & Crosses zero under both (6,939 rows, 13 drugs) \\
+\rowcolor{ncrow}
+PRISM20Q2 & Interaction $\rho$ & $-0.0093$ [$-0.0236$, $+0.0040$] & $-0.0087$ [$-0.0271$, $+0.0084$] & NA$^\ast$ & Crosses zero under both \\
+PRISM20Q2 & NDCG@5 & $-0.0064$ [$-0.0101$, $-0.0027$] & $-0.0064$ [$-0.0097$, $-0.0030$] & 0.983 & Negative under both (P@5: $-0.0066$ vs.\ $-0.0067$) \\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+{\fontsize{6.8}{8.4}\selectfont\color{ncslate}\textit{Core68 evaluator uses rank-gain NDCG@5, pooled orthogonal-residual interaction $\rho$, and 2,000 lineage multinomial bootstrap draws; Native-evaluator uses linear min-max NDCG@5, doubly centered per-drug interaction $\rho$, and 2,000 shared Exponential(1) cluster-bootstrap draws ($^\ast$clustered independently over transitive scaffolds [\texttt{seed = 318743}] for drug-level correlation metrics and over 991 lineages or 980 Cellosaurus families for sample-level NDCG@5 and Precision@5). Removing the 668/45,428 (1.47\%) rows crossing the 980-family boundary retained 44,760 rows and preserved all macro signs. Across 144 paired retrieval contrasts evaluated across all models and screens, 141/144 retained their CI sign category.}}
+\end{table}
+
+% --- TABLE S7 (parts=True Repair Ledger) ---
+\begin{table}[ht!]
+\centering
+\caption{\textbf{Nonlinear (\texttt{H3v2}) \texttt{parts=True} candidate-pool audit and counterfactual repair ledger (all 71/1,357 affected configs; 213 inner trials + 12 final fits [four affected selected arms $\times$ three seeds] rerun).}}
+\fontsize{6.9}{8.7}\selectfont
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabularx}{\textwidth}{L{3.45cm}C{1.55cm}C{1.55cm}C{1.50cm}C{1.90cm}C{1.75cm}Z}
+\toprule
+\rowcolor{ncnavy}
+\textcolor{white}{\textbf{Part A: Split / Family Group}} & \textcolor{white}{\textbf{Arms}} & \textcolor{white}{\textbf{\texttt{parts} / Total}} & \textcolor{white}{\textbf{Sel.\ (Arch$\to$Rep)}} & \textcolor{white}{\textbf{Selected-Config Changes}} & \textcolor{white}{\textbf{Rank (Arch$\to$Rep)}} & \textcolor{white}{\textbf{Best \texttt{parts} $-$ Non-parts Utility Range (Arch $\to$ Rep)}} \\
+\midrule
+Held68 Tier-1 (GDSC2 split 1, PRISM split 0 FiLM/GNN) & 4 (4 aff.) & 44 / 74 & 4/4 $\to$ \textbf{2/4} & \textbf{3 / 4} & 1 to 18 $\to$ 1 to 19 & $+0.0009$ to $+0.0048$ $\to$ $-0.0029$ to $+0.0007$ \\
+\rowcolor{ncrow}
+Other Held68 FiLM/GNN (Tier-2) & 13 (13 aff.) & 13 / 240 & 0/13 $\to$ 0/13 & 0 / 13 & 4 to 16 $\to$ 15 to 19 & $-0.0083$ to $-0.0020$ $\to$ $-0.0132$ to $-0.0063$ \\
+Cell-Cold (\texttt{cell splits 0, 1, and 2}: FiLM, GNN, Attn) & 5 (5 aff.) & 5 / 90 & 0/5 $\to$ 0/5 & 0 / 5 & 11 to 13 $\to$ 7 to 13 & $-0.0071$ to $-0.0043$ $\to$ $-0.0091$ to $-0.0033$ \\
+\rowcolor{ncrow}
+Drug-Cold (\texttt{drug splits 0, 1, and 2}: FiLM, GNN, Hyb.) & 9 (9 aff.) & 9 / 165 & 0/9 $\to$ 0/9 & 0 / 9 & 10 to 18 $\to$ 8 to 19 & $-0.0188$ to $-0.0034$ $\to$ $-0.0179$ to $-0.0014$ \\
+Remaining Arms (incl.\ all 15 GBDT) & 44 (0 aff.) & 0 / 788 & 0/44 $\to$ 0/44 & 0 / 44 & NA & NA \\
+\rowcolor{ncblue}
+\textbf{Total Ledger (15 splits $\times$ 5 fam.)} & \textbf{75 (31 aff.)} & \textbf{71 / 1,357} & \textbf{4/75 $\to$ 2/75} & \textbf{3/75 (0/15 split-winner)} & NA & \textbf{0/15 split-winning recipes changed} \\
+\bottomrule
+\end{tabularx}
+
+\vspace{5pt}
+\fontsize{6.9}{8.7}\selectfont
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{L{4.05cm}C{1.90cm}C{3.35cm}Z}
+\toprule
+\rowcolor{ncnavy}
+\textcolor{white}{\textbf{Part B: Held/core68 Macro Model}} & \textcolor{white}{\textbf{Evaluator}} & \textcolor{white}{\textbf{Repaired $-$ Archived}} & \textcolor{white}{\textbf{Repaired $-$ Split Kernel [95\% Cond.\ CI]}} \\
+\midrule
+\textbf{Selected Nonlinear (archived \texttt{Champion})} & Core68 & $+0.0000$ [$+0.0000$, $+0.0000$] & $\rho$ $-0.0140$ [$-0.0224$, $-0.0059$]; Int.\ $\rho$ $-0.0186$; NDCG $-0.0068$ \\
+\rowcolor{ncrow}
+\textbf{Selected Nonlinear (archived \texttt{Champion})} & Native & $+0.0000$ [$+0.0000$, $+0.0000$] & $\rho$ $-0.0143$ [$-0.0213$, $-0.0077$]; Int.\ $\rho$ $-0.0141$; NDCG $-0.0051$ \\
+FiLM (repaired family) & Core68 / Native & $\Delta\rho$: $+0.0007$ / $+0.0010$ & $\rho$: $-0.0214$ [$-0.0315$, $-0.0118$] / $-0.0218$; NDCG $-0.0065$ / $-0.0006$ \\
+\rowcolor{ncrow}
+GNN (repaired family) & Core68 / Native & $\Delta\rho$: $+0.0021$ / $+0.0022$ & $\rho$: $-0.0199$ [$-0.0297$, $-0.0101$] / $-0.0206$; NDCG $-0.0094$ / $-0.0059$ \\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+{\fontsize{6.8}{8.4}\selectfont\color{ncslate}\textit{An arm denotes one model family on one split. Inner-selection score is composite \texttt{utility} $= 0.45\,\text{per-drug }\rho + 0.30\,\text{interaction }\rho + 0.25\,\text{NDCG@5}$ averaged across 3 inner subfolds (higher is better; ties broken by NDCG@5, per-drug $\rho$, and configuration ID). \texttt{Rank} reports the 1-based rank range ($1 =$ highest inner \texttt{utility}) of \texttt{parts=True} candidates within each $(\text{split}, \text{family})$ arm pool. \texttt{Best parts $-$ Non-parts Utility Range} reports the minimum to maximum range across the listed affected arms (ranges across arms, not confidence intervals), whereas Part~B reports 95\% conditional CIs in square brackets. Repair verification (\texttt{EXP04}): adding drug-effect head $\beta$ reduced synthetic reconstruction error from $1.228571$ to $1.19 \times 10^{-7}$ (worst of 8 real training masks $9.61 \times 10^{-7}$); non-parts configs remained bit-identical. Tier-1 selected-configuration changes: \texttt{GDSC2 split 1 gnn} and \texttt{PRISM20Q2 split 0 film} switched to non-parts; \texttt{PRISM20Q2 split 0 gnn} switched to another \texttt{parts} config; \texttt{GDSC2 split 1 film} retained its \texttt{parts} config; \texttt{Hybrid} remained the split-winning recipe on both splits (0/15 split-winning recipe changes). Frozen budget provenance (A4): 72/75 selected arms came from \texttt{boundary\_1}, 13/75 reached $\ge 94\%$ of iteration/tree caps, and 719 neighboring configs remained untested.}}
+\end{table}
+
+\clearpage
+% --- TABLE S8 (Double-Cold Full Results + Five-Gate Decision Matrix) ---
+\begin{table}[ht!]
+\centering
+\caption{\textbf{Double-cold generalization performance (Part A) and prespecified five-gate advancement decision matrix (Part B; 980-family $\times$ scaffold blocking, query-family LINCS excluded, 699 observed common-support drugs, 139,353 rows).}}
+\fontsize{7.0}{8.8}\selectfont
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{L{4.25cm}C{1.20cm}C{1.20cm}C{1.35cm}C{1.35cm}Z}
+\toprule
+\rowcolor{ncnavy}
+\textcolor{white}{\textbf{Part A: Double-Cold Model / Policy}} & \textcolor{white}{\textbf{Obs $\rho$}} & \textcolor{white}{\textbf{All $\rho$}} & \textcolor{white}{\textbf{Obs Int.\ $\rho$}} & \textcolor{white}{\textbf{All NDCG@5}} & \textcolor{white}{\textbf{Paired Contrast [95\% Crossed CI] or Role}} \\
+\midrule
+ChemTarget (nested baseline) & 0.1816 & 0.1556 & 0.1265 & 0.5248 & Chemistry and target reference (unobserved rows reuse frozen \texttt{ChemTarget}) \\
+\rowcolor{ncrow}
+Perm-LINCS (archived pooled) & 0.1680 & 0.1473 & 0.0912 & 0.5272 & Archived pooled drug-permuted LINCS control \\
+Avail-Mask (archived pooled) & 0.1788 & 0.1540 & 0.1275 & 0.5426 & Archived pooled availability-indicator control \\
+\rowcolor{ncrow}
+Pooled-Base (nested) & 0.1948 & 0.1639 & 0.2004 & 0.5323 & vs.\ ChemTarget: $+0.0131$ [$+0.0054$, $+0.0204$] ($< +0.020$) \\
+Pooled-Tuned (nested) & 0.1922 & 0.1626 & 0.1926 & 0.6497 & vs.\ ChemTarget: $+0.0106$ [$+0.0016$, $+0.0195$] ($< +0.020$, fail) \\
+\midrule
+\rowcolor{ncblue}
+\textbf{Hier-MTK (Nested Shared)} & 0.2033 & 0.1695 & \textbf{0.2096} & \textbf{0.6553} & \textbf{vs.\ ChemTarget: $+0.0217$ [$+0.0115$, $+0.0312$] (pass)}; vs.\ Pooled-Tuned $+0.0111$ \\
+\rowcolor{ncblue}
+\textbf{Hier-MTK (Nested Known)} & \textbf{0.2102} & \textbf{0.1734} & \textbf{0.2096} & 0.6508 & \textbf{vs.\ ChemTarget: $+0.0286$ [$+0.0148$, $+0.0433$] (pass)}; vs.\ Shared $+0.0069$ (CI spans 0) \\
+Avail-Mask (matched hier.\ Sh.\ / Kn.) & 0.1899 / 0.1965 & 0.1609 / 0.1648 & 0.1331 / 0.1366 & 0.5142 / 0.5165 & Matched nested hierarchical availability-mask controls \\
+\rowcolor{ncrow}
+Perm-LINCS (matched hier.\ Sh.\ / Kn.) & 0.1763 / 0.1868 & 0.1525 / 0.1588 & 0.0951 / 0.0981 & 0.4804 / 0.4793 & Matched nested hierarchical drug-permuted controls \\
+\midrule
+Hier-MTK (Fixed-HP Shared) & 0.2038 & 0.1697 & 0.2069 & 0.5556 & vs.\ ChemTarget: $+0.0221$ [$+0.0121$, $+0.0312$] (pass; $\lambda=2, \tau=4$, shrunk int.) \\
+\rowcolor{ncrow}
+Hier-MTK (Fixed-HP Known) & 0.2092 & 0.1727 & 0.2061 & 0.5576 & vs.\ ChemTarget: $+0.0275$ [$+0.0137$, $+0.0424$] (pass; lower all-drug NDCG due to mixed intercept scale) \\
+\bottomrule
+\end{tabularx}
+
+\vspace{7pt}
+\fontsize{7.1}{9.0}\selectfont
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabularx}{\textwidth}{L{4.25cm}L{3.85cm}YYYY}
+\toprule
+\rowcolor{ncnavy}
+\textcolor{white}{\textbf{Part B: Advancement Criterion (\texttt{GO\_DOUBLE\_COLD})}} & \textcolor{white}{\textbf{Prespecified Pass Rule}} & \textcolor{white}{\textbf{Nested Shared}} & \textcolor{white}{\textbf{Nested Known}} & \textcolor{white}{\textbf{Fixed Shared}} & \textcolor{white}{\textbf{Fixed Known}} \\
+\midrule
+1.\ Per-drug $\Delta\rho$ vs.\ \texttt{ChemTarget} & Point estimate $\ge +0.020$ & $+0.0217$ & $+0.0286$ & $+0.0221$ & $+0.0275$ \\
+\rowcolor{ncrow}
+2.\ Per-drug $\Delta\rho$ vs.\ \texttt{ChemTarget} & Crossed 95\% CI lower bound $> 0$ & $+0.0115$ & $+0.0148$ & $+0.0121$ & $+0.0137$ \\
+3.\ Per-drug $\Delta\rho$ vs.\ matched \texttt{Avail-Mask} & Crossed 95\% CI lower bound $> 0$ & $+0.0053$ & $+0.0057$ & $+0.0059$ & $+0.0056$ \\
+\rowcolor{ncrow}
+4.\ Per-drug $\Delta\rho$ vs.\ matched \texttt{Perm-LINCS} & Crossed 95\% CI lower bound $> 0$ & $+0.0172$ & $+0.0141$ & $+0.0163$ & $+0.0130$ \\
+5.\ Observed-drug $\Delta$NDCG@5 vs.\ \texttt{ChemTarget} & Family-clustered 95\% CI lower $\ge -0.010$ & $+0.1819$ & $+0.1825$ & $+0.2143$ & $+0.1838$ \\
+\rowcolor{ncblue}
+\textbf{Combined Decision} & \textbf{All five criteria met simultaneously} & \textbf{Pass} & \textbf{Pass} & \textbf{Pass} & \textbf{Pass} \\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+{\fontsize{6.8}{8.4}\selectfont\color{ncslate}\textit{All five criteria are evaluated strictly on macro \texttt{REF\_EXCLUDED} LINCS-observed common-support drugs (699 parents across 9 screen folds). Note that Criterion~5 evaluates observed-drug NDCG@5 (distinct from the all-drug NDCG@5 reported in Part~A). Nested \texttt{Pooled-Tuned} failed Criterion~1 (point $\Delta\rho = +0.0106 < +0.020$). Matched hierarchical controls in Part~A and Part~B correspond to each configuration's own inference mode and policy (fixed-HP matched controls: \texttt{Avail-Mask} Obs $\rho = 0.1902$ Sh.\ / $0.1961$ Kn.; \texttt{Perm-LINCS} $0.1781$ Sh.\ / $0.1874$ Kn.). Code and receipt provenance: \texttt{followup\_h2/score.py}, \texttt{rebuttal/exp01\_score.py}, and \texttt{e3\_hier\_mtk\_selection\_receipt.json}.}}
+\end{table}
+
+\clearpage
+% --- TABLE S9 (Registered 991 vs 980-Family CI Comparisons) ---
+\begin{table}[ht!]
+\centering
+\caption{\textbf{Complete 12 registered hierarchical (\texttt{E5}) contrasts under legacy and revised bootstrap grouping.}}
+\fontsize{7.1}{8.9}\selectfont
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\textwidth}{L{2.25cm}L{3.95cm}C{1.25cm}C{2.50cm}C{2.50cm}C{1.35cm}Y}
+\toprule
+\rowcolor{ncnavy}
+\textcolor{white}{\textbf{Cohort (Supp.)}} & \textcolor{white}{\textbf{Metric \& Contrast}} & \textcolor{white}{\textbf{Point $\Delta$}} & \textcolor{white}{\textbf{Legacy Grouping: 95\% CI}} & \textcolor{white}{\textbf{Revised Grouping: 95\% CI}} & \textcolor{white}{\textbf{CI-Width Ratio}} & \textcolor{white}{\textbf{CI Sign Category}} \\
+\midrule
+CrossScreen (all) & NDCG@5: Hier-MTK $-$ Pooled-CV & $-0.01871$ & [$-0.02200$, $-0.01559$] & [$-0.02193$, $-0.01549$] & 1.0046 & Retained (Neg.) \\
+\rowcolor{ncrow}
+CrossScreen (obs) & $\rho$: Hier-MTK $-$ Pooled-CV & $+0.01901$ & [$+0.01549$, $+0.02219$] & [$+0.01564$, $+0.02253$] & 1.0294 & Retained (Pos.) \\
+CrossScreen (obs) & $\rho$: Hier-MTK $-$ LOSO-Pooled & $+0.01357$ & [$+0.01006$, $+0.01724$] & [$+0.01000$, $+0.01712$] & 0.9922 & Retained (Pos.) \\
+\rowcolor{ncrow}
+DRP (all) & NDCG@5: Hier-MTK $-$ Pooled-Tuned & $-0.00610$ & [$-0.00864$, $-0.00367$] & [$-0.00854$, $-0.00364$] & 0.9858 & Retained (Neg.) \\
+DRP (obs) & $\rho$: Hier-MTK $-$ ChemTarget & $+0.12802$ & [$+0.11941$, $+0.13660$] & [$+0.11918$, $+0.13733$] & 1.0549 & Retained (Pos.) \\
+\rowcolor{ncrow}
+DRP (obs) & $\rho$: Hier-MTK $-$ Pooled-Tuned & $+0.09093$ & [$+0.08424$, $+0.09747$] & [$+0.08424$, $+0.09790$] & 1.0325 & Retained (Pos.) \\
+DRP (obs) & $\rho$: Hier-MTK $-$ Avail-Mask & $+0.03141$ & [$+0.02485$, $+0.03847$] & [$+0.02493$, $+0.03881$] & 1.0189 & Retained (Pos.) \\
+\rowcolor{ncrow}
+DRP (obs) & $\rho$: Hier-MTK $-$ Perm-LINCS & $+0.05532$ & [$+0.04710$, $+0.06329$] & [$+0.04752$, $+0.06385$] & 1.0083 & Retained (Pos.) \\
+GDSC1 (all) & NDCG@5: Hier-MTK $-$ Pooled-Tuned & $+0.18094$ & [$+0.16943$, $+0.19268$] & [$+0.16901$, $+0.19206$] & 0.9914 & Retained (Pos.) \\
+\rowcolor{ncrow}
+GDSC1 (obs) & $\rho$: Hier-MTK $-$ Pooled-Tuned & $+0.00158$ & [$-0.00567$, $+0.00865$] & [$-0.00592$, $+0.00900$] & 1.0414 & Retained (Spans 0) \\
+GDSC1 (obs) & $\rho$: Hier-MTK $-$ LOSO-Pooled & $+0.01904$ & [$+0.00754$, $+0.03036$] & [$+0.00769$, $+0.02991$] & 0.9738 & Retained (Pos.) \\
+\rowcolor{ncrow}
+LIMORE (obs) & $\rho$: Hier-MTK $-$ Pooled-Tuned & $+0.02209$ & [$+0.00130$, $+0.04465$] & [$+0.00130$, $+0.04465$] & 1.0000 & Retained (Pos.) \\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+{\fontsize{6.8}{8.4}\selectfont\color{ncslate}\textit{All 12 contrasts used 2,000 shared Exponential(1) Bayesian cluster-bootstrap draws (\texttt{followup\_h2.inference.Resampling}, \texttt{seed = 495123}) without recentering inside draws; all 12 CI sign classifications were retained (9 wholly positive, 2 wholly negative, 1 spanning zero). Main-text and primary-table CIs correspond to the archived Legacy Grouping column; Revised Grouping provides the cohort-specific Cellosaurus-family sensitivity analysis. Sample-level NDCG@5 contrasts are clustered by 991 lineages vs.\ 980 Cellosaurus families internally (and 711 eligible lineages vs.\ 703 eligible Cellosaurus families on GDSC1 all-drug). Drug-level Spearman $\rho$ contrasts are held fixed per drug and clustered strictly over transitive scaffolds (not reranked by cell-family). Because \texttt{Resampling} draws sample-cluster weights ahead of scaffold weights from the same RNG stream, changing sample-cluster cardinality ($991 \to 980$ internally; $713 \to 705$ on GDSC1) advances the RNG state and produces different Monte Carlo scaffold draws (accounting for relative CI-width changes of $-2.6\%$ to $+5.5\%$, i.e., CI-width ratios of 0.974 to 1.055, whereas on LIMORE the 50 cell-line clusters are unchanged and the width ratio is identically 1.0000). In contrast, \texttt{EXP02} (\textbf{Supplementary Table~S6}) draws scaffold clusters independently (\texttt{seed = 318743}), leaving drug-level CIs strictly invariant.}}
+\end{table}
+
+% --- TABLE S10 (Post-hoc Reproducibility & Audit Index) ---
+\begin{table}[ht!]
+\centering
+\caption{\textbf{Post-hoc reproducibility, provenance, numerical precision, and study-scope audit index.}}
+\fontsize{7.1}{8.9}\selectfont
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\textwidth}{L{2.65cm}L{3.35cm}L{5.35cm}Z}
+\toprule
+\rowcolor{ncnavy}
+\textcolor{white}{\textbf{Audit Track / Study}} & \textcolor{white}{\textbf{Question / Registered Scope}} & \textcolor{white}{\textbf{Key Quantitative Finding \& Evidence Pointer}} & \textcolor{white}{\textbf{Interpretation Guardrail}} \\
+\midrule
+\textbf{Deterministic Replay} & Reproduce archived E5 \& H3 scores from frozen parquets & 4,200 E5 metrics \& 12,420 CIs ($\text{max diff} = 0.0$); 4,692 H3 metrics ($0.0$); legacy E1 CI $1.29 \times 10^{-9}$; 4 LICOB Pearson rows $1.18 \times 10^{-8}$ & Establishes computational reproducibility only (not independent external validation) \\
+\rowcolor{ncrow}
+\textbf{A2: 980-Family Overlap} & Cross-family overlap in 991-lineage H3 splits & 0\% under 991-lineage; 1 to 3 families/split under 980-family: Cell-Cold 5,305/670,830 (0.79\%), Held68 668/45,428 (1.47\%); post-hoc exclusion shifts $\Delta$NDCG minimally (\textbf{Fig.~S3a}, \textbf{Table~S6}) & Sensitivity analysis only; does not replace newly trained 980-family splits \\
+\textbf{A3a / EXP04: \texttt{parts=True}} & Defect scope \& counterfactual repair of \texttt{component\_targets} & Reconstruction error $1.2286 \to 1.19 \times 10^{-7}$ (real masks $\le 9.61 \times 10^{-7}$); 71 configs (213 inner trials + 12 final fits) rerun; 3/4 Tier-1 selected-config changes, 0/15 split-winner changes (\textbf{Fig.~S2}, \textbf{Table~S7}) & Held/core68 selected-nonlinear contrast invariant ($+0.0000$ under both evaluators); repaired FiLM/GNN remain below Split Kernel \\
+\rowcolor{ncrow}
+\textbf{A3b: Null-Surface} & Spurious nonzero \texttt{drug\_mean} interaction $\rho$ in native eval. & $\sim 10^{-11}$ residuals (Drug-Cold $-0.0019$, GDSC1 $-0.0505$) zeroed by $10^{-9}$ clamp; LICOB \texttt{float32} 1 ULP ($+0.0349$) zeroed in \texttt{float64} (\textbf{Fig.~S3b}) & Max shift across nondegenerate contrasts: $2.19 \times 10^{-9}$ (Spearman); real model conclusions invariant \\
+\textbf{W1 / EXP03: Provenance} & Held-screen isolation across the three CrossScreen holdouts (E5 \texttt{T1 folds 0 to 2}) \& CrossScreen symmetry & End-to-end unexposed \texttt{v1\_base} LOSO refits confirm \texttt{Hier-MTK} ($\Delta\rho = -0.0013$, $\Delta$NDCG $= +0.0060$) and \texttt{Minimax-Base} ($\Delta\rho = -0.0006$); \texttt{ChemTarget+Int} Cross NDCG $= 0.4968$ (\textbf{Fig.~S3c}, \textbf{Table~S3}) & CrossScreen performance and personalization and retrieval tradeoff persist without held-screen base exposure \\
+\rowcolor{ncrow}
+\textbf{W3: Grouping CI Sensitivity} & Stability of 12 registered E5 contrasts under the revised grouping procedure & 12/12 CI sign classifications retained; CI-width ratios 0.974 to 1.055 (\textbf{Fig.~S3d}, \textbf{Table~S9}) & Drug-level $\rho$ differences reflect RNG stream offset in \texttt{Resampling}, not cell-family reranking \\
+\textbf{Study Guardrails (incl.\ EXP01 to EXP04)} & Preserved archived verdicts + follow-up verification outcomes & 95.8\% swap (\textbf{Table~S2}); Double-Cold \texttt{Hier-MTK} passes all 5 gates (\textbf{Table~S8}); Held68 Native concordant (\textbf{Table~S6}); \texttt{parts=True} 0/15 split-winner changes (\textbf{Table~S7}) & Core scripts publicly archived across six pinned GitHub commits; \texttt{EXP01} to \texttt{EXP04} runners indexed in \texttt{rebuttal\_experiments\_receipt.json} pending public push and Zenodo release; no overclaims of general deep-learning limits, causal 3D format effect, or unexposed prospective external validation \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}
